@@ -2,7 +2,6 @@
 <html lang="en">
 <head>
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    
     <script>
     MathJax = {
       tex: {
@@ -15,19 +14,34 @@
     };
     </script>
     <script type="text/javascript" id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
-    <script type="text/javascript" id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ECE Board Exam Tracker</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
     <style>
 
         .performance-layer { content-visibility: auto; contain-intrinsic-size: 100px 500px; }
-        #examMainArea, .overflow-y-auto { will-change: transform; transform: translateZ(0); backface-visibility: hidden; }
+        #examMainArea, .overflow-y-auto { -webkit-overflow-scrolling: touch; }
+
+@media (max-width: 767px) {
+    .mobile-frozen-bar {
+        position: fixed !important;
+        top: 64px !important;
+        left: 0 !important;
+        right: 0 !important;
+        z-index: 48 !important;
+        margin: 0 !important;
+        border-radius: 0 0 16px 16px !important;
+        background: rgba(3, 8, 20, 0.96) !important;
+        backdrop-filter: blur(12px) !important;
+        -webkit-backdrop-filter: blur(12px) !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6) !important;
+    }
+}
         
         :root {
             --bg-deep: #030814; --bg-glass: rgba(13, 30, 58, 0.8); --bg-glass-hover: rgba(20, 40, 75, 0.9);
@@ -39,7 +53,7 @@
         }
         * { box-sizing: border-box; }
         body {
-            font-family: 'Space Grotesk', sans-serif; background-color: var(--bg-deep);
+            font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--bg-deep);
             background-image: radial-gradient(ellipse at 20% 0%, rgba(30, 80, 180, 0.08) 0%, transparent 60%),
                               radial-gradient(ellipse at 80% 100%, rgba(6, 214, 255, 0.04) 0%, transparent 60%);
             color: var(--text-primary); min-height: 100vh;
@@ -102,7 +116,7 @@
         .mastery-select {
             padding: 6px 12px; font-size: 0.8rem; font-weight: 500; border-radius: 8px;
             border: 1px solid; outline: none; cursor: pointer; width: 100%; max-width: 160px;
-            transition: all 0.2s; font-family: 'Space Grotesk', sans-serif; appearance: none; text-align: center;
+            transition: all 0.2s; font-family: 'Plus Jakarta Sans', sans-serif; appearance: none; text-align: center;
         }
         .mastery-unassessed { background: rgba(255,255,255,0.02); color: #4a6fa5; border-color: rgba(255,255,255,0.05); opacity: 0.6; }
         .mastery-unassessed:hover { opacity: 1; }
@@ -132,7 +146,7 @@
         .timer-btn {
             padding: 12px 28px; border-radius: 50px; font-weight: 600; font-size: 0.9rem;
             cursor: pointer; transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-            border: 1px solid var(--border-subtle); font-family: 'Space Grotesk', sans-serif;
+            border: 1px solid var(--border-subtle); font-family: 'Plus Jakarta Sans', sans-serif;
             display: flex; align-items: center; gap: 8px; justify-content: center;
         }
         .timer-btn i { font-size: 1.1em; opacity: 0.8; }
@@ -178,7 +192,7 @@
         .filter-select {
             background: var(--bg-input); border: 1px solid var(--border-subtle);
             color: var(--text-primary); border-radius: 10px; padding: 8px 16px;
-            outline: none; font-family: 'Space Grotesk', sans-serif; font-weight: 500; cursor: pointer;
+            outline: none; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500; cursor: pointer;
         }
         .filter-select:focus { border-color: rgba(255,255,255,0.2); }
 
@@ -202,7 +216,7 @@
         .exam-q-card {
             background: rgba(13, 30, 58, 0.9); border: 1px solid var(--border-subtle);
             border-radius: 16px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
-            font-family: 'Space Grotesk', sans-serif; /* Unified Exam Font */
+            font-family: 'Plus Jakarta Sans', sans-serif; /* Unified Exam Font */
         }
         .exam-choice {
             display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; 
@@ -252,80 +266,50 @@
         .icon-btn-raw:hover { color: var(--text-primary); }
         /* ─── SCIENTIFIC STUDY COLOR GRADING ─── */
         
-        /* Modal Base Colors */
-        #notesModalOverlay { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-        .study-modal-bg { background-color: #151821 !important; /* Soft charcoal to prevent astigmatism halation */ border: 1px solid rgba(255,255,255,0.05); }
-        .study-header-bg { background-color: #11131a !important; }
-        .study-text-heading { color: #e2e8f0; }
-        .study-text-sub { color: #64748b; }
-        
-        .notes-content-box {
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            font-size: 1.1rem; 
-            color: #d1d5db; /* Off-white base text to reduce glare */
+        body, .mastery-select, .timer-btn, .filter-select, .exam-q-card {
+            font-family: 'Plus Jakarta Sans', sans-serif;
         }
-        
-        /* Typography Hierarchy */
-        .notes-content-box h1, .notes-content-box h2, .notes-content-box h3 { 
-            color: #7dd3fc; /* Calming soft blue for logical segmentation */
-            font-weight: 600; margin-top: 32px; margin-bottom: 16px; 
-            border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 8px; line-height: 1.3; 
+        h1, h2, h3, .nav-btn, th {
+            font-family: 'Outfit', sans-serif;
         }
-        .notes-content-box h1 { font-size: 2rem; }
-        .notes-content-box h2 { font-size: 1.75rem; }
-        .notes-content-box h3 { font-size: 1.4rem; }
-        
-        .notes-content-box p { 
-            margin-bottom: 24px; line-height: 1.8; letter-spacing: 0.01em; 
+
+        /* ─── GLOBAL HOVER TOOLTIPS (Spec #2) ─── */
+        [data-tooltip] {
+            position: relative;
         }
-        
-        /* Memory & Recall Triggers */
-        .notes-content-box strong { 
-            color: #fde047; /* Amber/Yellow wavelength specifically targets retention */
-            font-weight: 600; 
-            background: rgba(253, 224, 71, 0.05); /* Very subtle highlight */
-            padding: 0 2px; border-radius: 3px;
+        [data-tooltip]::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: calc(100% + 8px);
+            left: 50%;
+            transform: translateX(-50%) translateY(4px);
+            background: #0f172a;
+            color: #f8fafc;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 500;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 9999;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
         }
-        
-        /* Lists */
-        .notes-content-box ul, .notes-content-box ol { 
-            list-style-position: outside; margin-left: 24px; margin-bottom: 28px; line-height: 1.8; 
+        [data-tooltip]:hover::after {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
         }
-        .notes-content-box ul { list-style-type: disc; }
-        .notes-content-box ol { list-style-type: decimal; }
-        .notes-content-box li { margin-bottom: 12px; padding-left: 8px; }
-        .notes-content-box li::marker { color: #64748b; /* Mutes bullet points to reduce visual clutter */ }
-        
-        /* Data Grouping (Tables) */
-        .notes-content-box table { 
-            width: 100%; border-collapse: collapse; margin: 32px 0; font-size: 1.05rem; 
-            background: #1a1e29; /* Slightly elevated background */
-            border-radius: 8px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+
+        header [data-tooltip]::after,
+        #examHeaderTop [data-tooltip]::after,
+        #examActiveView .sticky [data-tooltip]::after {
+            bottom: auto;
+            top: calc(100% + 8px);
         }
-        .notes-content-box th, .notes-content-box td { 
-            border: 1px solid rgba(255,255,255,0.03); padding: 16px 20px; text-align: left; line-height: 1.6; 
-        }
-        .notes-content-box th { 
-            background: #1f2430; color: #5eead4; /* Teal headers to distinctively separate concepts */
-            font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.9rem; 
-        }
-        .notes-content-box tr:nth-child(even) { background: rgba(255,255,255,0.015); }
-        
-        /* Technical Elements */
-        .notes-content-box code { 
-            font-family: 'JetBrains Mono', monospace; background: #1f2430; 
-            padding: 4px 8px; border-radius: 6px; color: #fca5a5; /* Soft red/coral for inline variables/code */
-            font-size: 0.95rem; border: 1px solid rgba(255,255,255,0.05);
-        }
-        
-        .notes-content-box blockquote { 
-            border-left: 4px solid #818cf8; margin: 24px 0; 
-            color: #94a3b8; font-style: italic; background: rgba(129, 140, 248, 0.05); 
-            padding: 16px 20px; border-radius: 0 8px 8px 0; 
-        }
-        
-        .notes-content-box hr { border: 0; height: 1px; background: rgba(255,255,255,0.05); margin: 40px 0; }
-        
+
         /* Force inline math to stay on the same line */
         mjx-container:not([display="true"]) {
             display: inline-block !important;
@@ -339,24 +323,24 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16">
             <div class="flex items-center gap-3">
-                <button onclick="toggleSidebar()" class="md:hidden text-white/70 hover:text-white p-2 -ml-2 transition-colors">
+                <button onclick="toggleSidebar()" class="md:hidden text-white/70 hover:text-white p-2 -ml-2 transition-colors" data-tooltip="Toggle Menu" title="Toggle Menu">
                     <i class="fa-solid fa-bars text-xl"></i>
                 </button>
                 <i class="fa-solid fa-microchip hidden sm:block" style="color:var(--accent-cyan); font-size:1.4rem;"></i>
-                <h1 style="font-weight:700;font-size:1.1rem;letter-spacing:0.02em;color:var(--text-primary);">ECE Tracker</h1>
+                <h1 style="font-weight:700;font-size:1.15rem;letter-spacing:0.02em;color:var(--text-primary);">ECE Tracker</h1>
             </div>
             <div class="flex items-center gap-1">
                 <input type="file" id="batchExtractorInput" multiple accept=".html,.htm" class="hidden" onchange="handleBatchExtraction(event)">
-                <button onclick="document.getElementById('batchExtractorInput').click()" class="header-icon-btn hover:text-emerald-400" title="Batch Extract Exams to TXT">
+                <button onclick="document.getElementById('batchExtractorInput').click()" class="header-icon-btn hover:text-emerald-400" data-tooltip="Batch Extract HTML Exams to TXT" title="Batch Extract Exams to TXT">
                     <i class="fa-solid fa-file-code"></i>
                 </button>
                 
                 <div style="width: 1px; height: 16px; background: var(--border-subtle); margin: 0 8px;"></div>
 
-                <button onclick="openExportModal()" class="header-icon-btn hover:text-blue-400" title="Export Save File">
+                <button onclick="openExportModal()" class="header-icon-btn hover:text-blue-400" data-tooltip="Export Backup Save File" title="Export Save File">
                     <i class="fa-solid fa-upload"></i>
                 </button>
-                <button onclick="openImportModal()" class="header-icon-btn hover:text-blue-400" title="Import Save File">
+                <button onclick="openImportModal()" class="header-icon-btn hover:text-blue-400" data-tooltip="Import Backup Save File" title="Import Save File">
                     <i class="fa-solid fa-download"></i>
                 </button>
             </div>
@@ -372,15 +356,12 @@
         
         <div class="flex justify-between items-center mb-6 md:hidden">
             <h2 class="text-sm font-bold tracking-widest text-white/50 uppercase">Menu</h2>
-            <button onclick="toggleSidebar()" class="text-white/50 hover:text-white p-2 -mr-2">
+            <button onclick="toggleSidebar()" class="text-white/50 hover:text-white p-2 -mr-2" data-tooltip="Close Menu" title="Close Menu">
                 <i class="fa-solid fa-xmark text-xl"></i>
             </button>
         </div>
 
-        <button onclick="switchTab('dashboard')" id="btn-dashboard" class="nav-btn active">
-            <i class="fa-solid fa-chart-line"></i> Exam Scores
-        </button>
-        <button onclick="switchTab('progress')" id="btn-progress" class="nav-btn">
+        <button onclick="switchTab('progress')" id="btn-progress" class="nav-btn active">
             <i class="fa-solid fa-layer-group"></i> Topic Mastery
         </button>
         <button onclick="switchTab('pomodoro')" id="btn-pomodoro" class="nav-btn">
@@ -403,38 +384,24 @@
         </div>
     </nav>
 
-    <main class="flex-1 card flex flex-col overflow-hidden md:h-[calc(100vh-144px)] min-h-[600px] w-full">
-
-        <div id="dashboard" class="tab-content active p-4 sm:p-8 md:p-10 flex-1 flex-col overflow-y-auto min-h-0">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
-                <div>
-                    <h2 style="font-size:1.75rem;font-weight:600;color:var(--text-primary);margin-bottom:6px;">Exam Performance</h2>
-                </div>
-                <div class="flex gap-3 shrink-0 w-full sm:w-auto">
-                    <button onclick="openAddExamModal()" class="action-btn action-btn-primary flex-1 justify-center"><i class="fa-solid fa-plus"></i> Add Exam</button>
-                    <button onclick="resetScores()" class="action-btn action-btn-danger shrink-0" title="Reset All Scores"><i class="fa-solid fa-rotate-left"></i></button>
-                </div>
-            </div>
-
-            <div style="overflow-x:auto;border:1px solid var(--border-subtle);border-radius:16px;background:rgba(0,0,0,0.1); flex-shrink: 0;">
-                <table>
-                    <thead id="scoreTableHeader"></thead>
-                    <tbody id="scoreTableBody"></tbody>
-                </table>
-            </div>
-        </div>
-
-        <div id="progress" class="tab-content h-full flex-col flex-1 overflow-hidden min-h-0">
+<main class="flex-1 card flex flex-col overflow-hidden h-[calc(100dvh-96px)] md:h-[calc(100vh-144px)] min-h-[500px] w-full">
+        
+        <div id="progress" class="tab-content active h-full flex-col flex-1 overflow-hidden min-h-0">
             <div class="p-6 md:px-10 md:py-8 shrink-0" style="border-bottom:1px solid var(--border-subtle);background:rgba(0,0,0,0.1);">
                 <div class="flex flex-col lg:flex-row justify-between items-start mb-6 gap-4">
                     <div>
-                        <h2 style="font-size:1.75rem;font-weight:600;color:var(--text-primary);margin-bottom:6px;">Topic Mastery</h2>
+                        <h2 style="font-size:1.75rem;font-weight:600;color:var(--text-primary);margin-bottom:4px;">Topic Mastery & TOS</h2>
+                        <p class="text-xs text-slate-400">Integrated Table of Specifications with automatic item distribution across all 209 board topics.</p>
                     </div>
                     <div class="flex gap-3 shrink-0 w-full lg:w-auto">
-                        <button onclick="openAddTopicModal()" class="action-btn action-btn-primary flex-1 justify-center"><i class="fa-solid fa-plus"></i> Add Topic</button>
-                        <button onclick="resetMastery()" class="action-btn action-btn-danger shrink-0" title="Reset Data"><i class="fa-solid fa-rotate-left"></i></button>
+                        <button onclick="openAddTopicModal()" class="action-btn action-btn-primary flex-1 justify-center" data-tooltip="Add Custom Topic" title="Add Topic"><i class="fa-solid fa-plus"></i> Add Topic</button>
+                        <button onclick="resetMastery()" class="action-btn action-btn-danger shrink-0" data-tooltip="Reset All Mastery Ratings" title="Reset Data"><i class="fa-solid fa-rotate-left"></i></button>
                     </div>
                 </div>
+
+                <!-- Integrated TOS Distribution Overview -->
+                <div id="tosDistributionBar" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5"></div>
+
                 <div style="display:flex;align-items:center;gap:12px;background:var(--bg-input);padding:10px 16px;border-radius:12px;border:1px solid var(--border-subtle); overflow-x:auto; width: fit-content; max-width: 100%;">
                     <label style="font-weight:500;color:var(--text-secondary);font-size:0.85rem;white-space:nowrap;">Filter:</label>
                     <select id="subjectFilter" onchange="renderProgress()" class="filter-select w-auto" style="background:transparent; border:none; padding:0; color:var(--text-primary); outline:none; box-shadow:none; cursor:pointer; min-width: 120px;">
@@ -448,20 +415,21 @@
             </div>
 
             <div style="flex:1; overflow-y:auto; overflow-x:auto; position:relative;">
-                <table style="text-align:left; width: 100%; border-collapse: separate; border-spacing: 0; min-width:600px;">
+                <table style="text-align:left; width: 100%; border-collapse: separate; border-spacing: 0; min-width:650px;">
                     <thead class="sticky top-0 z-20">
                         <tr>
-                            <th style="width:14%;border-right:1px solid var(--border-subtle);">Field</th>
-                            <th style="width:26%;border-right:1px solid var(--border-subtle);">Course</th>
-                            <th style="width:42%;border-right:1px solid var(--border-subtle);">
+                            <th style="width:13%;border-right:1px solid var(--border-subtle);">Field</th>
+                            <th style="width:24%;border-right:1px solid var(--border-subtle);">Course</th>
+                            <th style="width:35%;border-right:1px solid var(--border-subtle);">
                                 <div style="display:flex; align-items:center; justify-content:space-between;">
                                     Topic
-                                    <button onclick="toggleSmartSort()" id="btnSmartSort" class="icon-btn-raw" title="Smart Sort Algorithm">
+                                    <button onclick="toggleSmartSort()" id="btnSmartSort" class="icon-btn-raw" data-tooltip="Smart Sort Urgent Weaknesses" title="Smart Sort Algorithm">
                                         <i class="fa-solid fa-bolt"></i>
                                     </button>
                                 </div>
                             </th>
-                            <th style="width:18%;cursor:pointer;user-select:none;transition:color 0.2s;" onclick="toggleSortMastery()" title="Sort by mastery">
+                            <th style="width:10%;border-right:1px solid var(--border-subtle);text-align:center;" data-tooltip="Standard Board Exam Item Weight">TOS Weight</th>
+                            <th style="width:18%;cursor:pointer;user-select:none;transition:color 0.2s;" onclick="toggleSortMastery()" data-tooltip="Sort by Mastery Level" title="Sort by mastery">
                                 <div style="display:flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap;">
                                     Mastery <i id="sortMasteryIcon" class="fa-solid fa-sort" style="color:var(--text-muted);"></i>
                                 </div>
@@ -472,6 +440,7 @@
                 </table>
             </div>
         </div>
+
 
         <div id="pomodoro" class="tab-content h-full flex-col p-6 md:p-10 overflow-hidden relative">
             <h2 class="absolute top-8 left-8 md:top-10 md:left-10" style="font-size:1.75rem;font-weight:600;color:var(--text-primary); z-index: 10;">Study Timer</h2>
@@ -525,25 +494,41 @@
                 <div class="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-6">
                     <div>
                         <h2 style="font-size:1.75rem;font-weight:600;color:var(--text-primary);margin-bottom:4px;">Exam Simulator</h2>
-                        <p style="font-size:0.85rem;color:var(--text-muted);" id="examSubtext">Upload files or generate targeted retakes from your weak points.</p>
+                        <p style="font-size:0.85rem;color:var(--text-muted);" id="examSubtext">Upload .txt/.xlsx/.csv files or generate targeted retakes.</p>
                     </div>
                     
-                    <div class="flex items-center gap-4 w-full xl:w-auto bg-black/20 px-4 py-2 rounded-xl border border-white/5">
-                        <select id="examSubjectSelector" class="bg-transparent border-none text-white outline-none text-sm font-medium cursor-pointer uppercase tracking-wider" onchange="changeExamSubject()">
+                    <div class="flex flex-wrap items-center gap-3 w-full xl:w-auto bg-black/20 px-4 py-2.5 rounded-xl border border-white/5">
+                        <select id="examSubjectSelector" class="bg-transparent border-none text-white outline-none text-sm font-medium cursor-pointer uppercase tracking-wider" onchange="changeExamSubject()" data-tooltip="Select Subject">
                             <option value="MATH" style="background:var(--bg-deep);">Mathematics</option>
                             <option value="ELEX" style="background:var(--bg-deep);">Electronics</option>
                             <option value="GEAS" style="background:var(--bg-deep);">GEAS</option>
                             <option value="EST" style="background:var(--bg-deep);">EST</option>
                         </select>
-                        <div class="w-px h-5 bg-white/10 mx-1"></div>
-                        <input type="file" id="examFileInput" accept=".xlsx,.xls,.csv" multiple class="hidden">
-                        <button onclick="document.getElementById('examFileInput').click()" class="icon-btn-raw hover:text-blue-400" title="Upload Files">
-                            <i class="fa-solid fa-file-import"></i> <span class="text-sm font-medium ml-2 hidden sm:inline">Upload</span>
+                        <div class="w-px h-5 bg-white/10"></div>
+
+                        <!-- Configurable Countdown Timer (Default 240 mins = 4 Hours) -->
+                        <div class="flex items-center gap-1.5" data-tooltip="Configure Exam Countdown (Minutes)">
+                            <i class="fa-regular fa-hourglass-half text-xs text-blue-400"></i>
+                            <input type="number" id="examDurationInput" value="240" min="1" max="600" onchange="saveConfiguredDuration(this.value)" class="w-14 bg-white/5 border border-white/10 rounded px-1.5 py-0.5 text-center font-mono text-xs text-white outline-none focus:border-blue-400">
+                            <span class="text-xs text-white/40">min</span>
+                        </div>
+                        <div class="w-px h-5 bg-white/10"></div>
+
+                        <!-- Rapid Mode Toggle -->
+                        <label class="flex items-center gap-2 cursor-pointer text-xs font-medium text-white/80 hover:text-white select-none" data-tooltip="One Question Per View + Instant Feedback">
+                            <input type="checkbox" id="rapidModeToggle" class="accent-cyan-400 w-3.5 h-3.5 rounded cursor-pointer" onchange="toggleRapidModeSetting(this.checked)">
+                            <span>Rapid Mode</span>
+                        </label>
+                        <div class="w-px h-5 bg-white/10"></div>
+
+                        <input type="file" id="examFileInput" accept=".txt,.xlsx,.xls,.csv" multiple class="hidden">
+                        <button onclick="document.getElementById('examFileInput').click()" class="icon-btn-raw hover:text-blue-400" data-tooltip="Upload Exam (.txt, .xlsx, .csv)" title="Upload Files">
+                            <i class="fa-solid fa-file-import"></i> <span class="text-sm font-medium ml-1.5 hidden sm:inline">Upload</span>
                         </button>
-                        <button onclick="generateRetake()" class="icon-btn-raw hover:text-amber-400" title="Generate Retake">
-                            <i class="fa-solid fa-bolt"></i> <span class="text-sm font-medium ml-2 hidden sm:inline">Retake</span>
+                        <button onclick="generateRetake()" class="icon-btn-raw hover:text-amber-400" data-tooltip="Generate Weak-Point Retake" title="Generate Retake">
+                            <i class="fa-solid fa-bolt"></i> <span class="text-sm font-medium ml-1.5 hidden sm:inline">Retake</span>
                         </button>
-                        <button onclick="clearExamHistory()" class="icon-btn-raw hover:text-red-400 ml-auto xl:ml-2" title="Clear Past History">
+                        <button onclick="clearExamHistory()" class="icon-btn-raw hover:text-red-400 ml-auto xl:ml-1" data-tooltip="Clear Exam History" title="Clear Past History">
                             <i class="fa-solid fa-trash-can"></i>
                         </button>
                     </div>
@@ -566,85 +551,89 @@
                     </div>
                 </div>
 
-                <div id="examActiveView" class="hidden p-4 sm:p-6 md:p-8 max-w-4xl mx-auto w-full pb-32">
-                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 p-4 border-b border-white/10 sticky top-0 z-40 bg-[#030814]/95 rounded-b-2xl shadow-xl -mx-2 px-2 sm:-mx-6 sm:px-6">
-                        <div class="font-medium text-blue-300 text-sm md:text-base flex items-center mb-4 sm:mb-0" id="activeExamName"></div>
-                        <div class="flex items-center gap-4">
-                            <button onclick="exportActiveExam()" class="action-btn hover:text-white hover:border-white/20" style="background:rgba(255,255,255,0.05); border:1px solid var(--border-subtle); color:var(--text-secondary); padding:8px 16px; font-size:0.9rem; border-radius:10px; transition:all 0.2s;" title="Export Active Exam to TXT">
-                                <i class="fa-solid fa-file-export"></i> Export
+        
+                <!-- Active Exam View with Frozen Mobile & Desktop Action Bar -->
+                
+                <div id="examActiveView" class="hidden px-4 sm:px-6 md:px-8 pt-20 md:pt-6 pb-36 max-w-4xl mx-auto w-full">
+                    <div class="mobile-frozen-bar md:sticky md:top-0 z-40 bg-[#030814]/95 backdrop-blur-md border-b border-white/10 rounded-b-2xl shadow-xl px-3 py-2.5 sm:px-6 sm:py-4 mb-6 flex items-center justify-between w-full box-border relative">
+                        
+                        <!-- LEFT ALIGNED: Actions -->
+                        <div class="flex items-center gap-1.5 sm:gap-2.5 z-10 relative">
+                            <div class="hidden lg:flex font-medium text-blue-300 text-sm md:text-base items-center truncate max-w-[150px] mr-2" id="activeExamName"></div>
+                            
+                            <button onclick="exportActiveExam()" class="action-btn hover:text-white hidden md:flex justify-center px-3 py-2" style="background:rgba(255,255,255,0.05); border:1px solid var(--border-subtle); color:var(--text-secondary);" data-tooltip="Export Exam">
+                                <i class="fa-solid fa-file-export"></i><span class="ml-1.5">Export</span>
                             </button>
-                            <div class="font-mono text-2xl text-emerald-400 font-light tracking-wide mx-2" id="examTimerDisplay">00:00</div>
-                            <button id="submitExamBtn" onclick="submitExam()" class="action-btn shadow-lg shadow-blue-500/20 hover:-translate-y-0.5" style="background:var(--blue-glow); color:white; padding:10px 24px; font-size:1rem; border-radius:10px; transition:all 0.2s;">
-                                <i class="fa-solid fa-check-double"></i> Submit
+                            <button id="pauseExamBtn" onclick="togglePauseExam()" class="action-btn justify-center px-3 py-1.5 sm:px-4 sm:py-2" style="background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.4); color:var(--accent-amber);" data-tooltip="Pause Exam">
+                                <i class="fa-solid fa-pause"></i><span class="hidden sm:inline ml-1.5">Pause</span>
+                            </button>
+                            <button onclick="exitExamSession()" class="action-btn justify-center px-3 py-1.5 sm:px-4 sm:py-2" style="background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.4); color:var(--accent-red);" data-tooltip="Forfeit Exam">
+                                <i class="fa-solid fa-right-from-bracket"></i><span class="hidden sm:inline ml-1.5">Exit</span>
                             </button>
                         </div>
+
+                        <!-- ABSOLUTE CENTER: Timer -->
+                        <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-0 pointer-events-none">
+                            <div class="font-mono text-base sm:text-2xl text-emerald-400 font-semibold tracking-wide pointer-events-auto" id="examTimerDisplay" data-tooltip="Remaining Exam Time">04:00:00</div>
+                        </div>
+                        
+                        <!-- RIGHT ALIGNED: Submit -->
+                        <div class="flex items-center justify-end z-10 relative ml-auto">
+                            <button id="submitExamBtn" onclick="submitExam()" class="action-btn shadow-lg shadow-blue-500/20 justify-center px-4 py-1.5 sm:px-5 sm:py-2" style="background:var(--blue-glow); color:white;" data-tooltip="Submit & Grade Exam">
+                                <i class="fa-solid fa-check-double text-sm sm:text-base"></i><span class="hidden sm:inline ml-1.5">Submit</span>
+                            </button>
+                        </div>
+                        
                     </div>
+                
+
+                    <!-- Pause Screen Overlay -->
+                    <div id="examPauseOverlay" class="hidden my-12 p-10 rounded-2xl border border-amber-500/30 bg-[#070d19]/95 text-center flex flex-col items-center justify-center gap-4 shadow-2xl">
+                        <i class="fa-solid fa-circle-pause text-5xl text-amber-400 mb-2"></i>
+                        <h3 class="text-2xl font-bold text-white">Exam Session Paused</h3>
+                        <p class="text-sm text-white/60 max-w-md">Your countdown timer is frozen and your progress is safely cached in local storage.</p>
+                        <button onclick="togglePauseExam()" class="mt-2 px-6 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm hover:bg-amber-400 transition-all">
+                            <i class="fa-solid fa-play mr-2"></i> Resume Exam
+                        </button>
+                    </div>
+
                     <div id="examQuestionsContainer" class="flex flex-col gap-8"></div>
+                    <div id="rapidModeNavContainer" class="hidden mt-6 flex justify-between items-center"></div>
                 </div>
 
-                <div id="examSummaryView" class="hidden p-6 md:p-10 max-w-5xl mx-auto w-full">
-                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+                <!-- Enhanced Post-Exam Review & Matrix Filtering Screen -->
+                <div id="examSummaryView" class="hidden px-4 sm:px-6 md:px-10 pt-28 md:pt-8 pb-12 max-w-5xl mx-auto w-full">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
                         <div>
-                            <h2 class="text-3xl font-bold text-white mb-2 tracking-tight" id="summaryScoreText">Score: 0 / 0</h2>
-                            <p class="text-sm text-slate-400 font-medium" id="summaryFileName">Filename</p>
+                            <h2 class="text-2xl sm:text-3xl font-bold text-white mb-1 tracking-tight" id="summaryScoreText">Score: 0 / 0</h2>
+                            <p class="text-xs sm:text-sm text-slate-400 font-medium" id="summaryFileName">Filename</p>
                         </div>
                         <div class="flex gap-3">
-                            <button onclick="closeExamSummary()" class="action-btn" style="background:rgba(255,255,255,0.05); border:1px solid var(--border-subtle); color:var(--text-primary); padding:10px 24px;"><i class="fa-solid fa-arrow-left"></i> Back to Hub</button>
+                            <button onclick="closeExamSummary()" class="action-btn" style="background:rgba(255,255,255,0.05); border:1px solid var(--border-subtle); color:var(--text-primary); padding:10px 20px;" data-tooltip="Return to Exam Repository"><i class="fa-solid fa-arrow-left"></i> Back to Hub</button>
                         </div>
                     </div>
 
-                    <div class="flex flex-wrap gap-2 mb-6 bg-black/20 p-2 rounded-xl border border-white/5" id="summaryFilters">
-                        <button class="filter-btn active px-4 py-1.5 text-sm font-medium rounded-lg text-white/70 hover:text-white" data-filter="all">All</button>
-                        <button class="filter-btn px-4 py-1.5 text-sm font-medium rounded-lg text-emerald-400/70 hover:text-emerald-400" data-filter="sure-correct">Sure & Correct</button>
-                        <button class="filter-btn px-4 py-1.5 text-sm font-medium rounded-lg text-red-400/70 hover:text-red-400" data-filter="sure-wrong">Sure & Wrong</button>
-                        <button class="filter-btn px-4 py-1.5 text-sm font-medium rounded-lg text-amber-400/70 hover:text-amber-400" data-filter="unsure-correct">Not Sure & Correct</button>
-                        <button class="filter-btn px-4 py-1.5 text-sm font-medium rounded-lg text-purple-400/70 hover:text-purple-400" data-filter="unsure-wrong">Not Sure & Wrong</button>
+                    <div class="mobile-frozen-bar md:sticky md:top-0 z-40 bg-[#030814]/95 backdrop-blur-md py-3 px-3 mb-6 rounded-b-2xl border-b border-white/10 shadow-xl flex flex-wrap gap-2 w-full box-border" id="summaryFilters">
+                        <button class="filter-btn active px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-white/10 text-white" data-filter="all">All Questions</button>
+                        <button class="filter-btn px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-medium rounded-lg text-emerald-400/80 hover:text-emerald-400" data-filter="sure-correct">Correct & Sure</button>
+                        <button class="filter-btn px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-medium rounded-lg text-amber-400/80 hover:text-amber-400" data-filter="unsure-correct">Correct & Not Sure</button>
+                        <button class="filter-btn px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-medium rounded-lg text-red-400/80 hover:text-red-400" data-filter="sure-wrong">Incorrect & Sure</button>
+                        <button class="filter-btn px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-medium rounded-lg text-purple-400/80 hover:text-purple-400" data-filter="unsure-wrong">Incorrect & Not Sure</button>
                     </div>
 
-                    <div class="overflow-x-auto rounded-2xl border border-white/5 bg-black/20 shadow-2xl">
-                        <table class="w-full text-left text-sm whitespace-nowrap">
-                            <thead class="bg-white/5 text-white/50 uppercase tracking-wider text-xs">
-                                <tr>
-                                    <th class="px-5 py-4 border-b border-white/5 font-semibold">#</th>
-                                    <th class="px-5 py-4 border-b border-white/5 font-semibold w-1/2">Question</th>
-                                    <th class="px-5 py-4 border-b border-white/5 font-semibold">Answer</th>
-                                    <th class="px-5 py-4 border-b border-white/5 font-semibold">Correct</th>
-                                    <th class="px-5 py-4 border-b border-white/5 font-semibold">Confidence</th>
-                                    <th class="px-5 py-4 border-b border-white/5 font-semibold">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody id="summaryTableBody" class="text-white/80"></tbody>
-                        </table>
-                    </div>
+                    <div id="summaryReviewList" class="flex flex-col gap-6"></div>
+                </div>
+
+                    <div id="summaryReviewList" class="flex flex-col gap-6"></div>
                 </div>
             </div>
         </div>
+
+           
     </main>
 </div>
 
-<div id="addExamModal" class="hidden fixed inset-0 bg-black/80 z-[100] flex items-center justify-center transition-all p-4">
-    <div class="card p-6 md:p-8 w-full max-w-md mx-4 bg-[#030814]">
-        <h3 class="text-xl font-semibold text-white mb-6">Add New Exam</h3>
-        <div class="mb-5">
-            <label class="block text-xs font-semibold uppercase tracking-wider mb-2 text-blue-300">Exam Name</label>
-            <input type="text" id="newExamName" class="w-full rounded-xl p-3 text-white" style="background: var(--bg-input); border: 1px solid var(--border-subtle); outline: none;" placeholder="e.g., MATH Extra Quiz">
-        </div>
-        <div class="mb-8">
-            <label class="block text-xs font-semibold uppercase tracking-wider mb-2 text-blue-300">Subject</label>
-            <select id="newExamSubject" class="w-full rounded-xl p-3 text-white" style="background: var(--bg-input); border: 1px solid var(--border-subtle); outline: none; appearance:none;">
-                <option value="ALL">All Subjects</option>
-                <option value="MATH">Mathematics</option>
-                <option value="ELEX">Electronics</option>
-                <option value="GEAS">GEAS</option>
-                <option value="EST">EST</option>
-            </select>
-        </div>
-        <div class="flex justify-end gap-3">
-            <button onclick="closeAddExamModal()" class="action-btn" style="color:var(--text-secondary); background:transparent; border:1px solid var(--border-subtle);">Cancel</button>
-            <button onclick="confirmAddExam()" class="action-btn action-btn-primary">Add</button>
-        </div>
-    </div>
-</div>
+
 
 <div id="addTopicModal" class="hidden fixed inset-0 bg-black/80 z-[100] flex items-center justify-center transition-all p-4">
     <div class="card p-6 md:p-8 w-full max-w-md mx-4 bg-[#030814]">
@@ -717,54 +706,7 @@ function showToast(message) {
     }, 3000);
 }
 
-async function openNotesModal(subject, course, topic) {
-    // Determine Filename (e.g., elecs41.txt)
-    const subjectMap = { 'Mathematics': 'math', 'Electronics': 'elecs', 'GEAS': 'geas', 'EST': 'est' };
-    const fieldCode = subjectMap[subject] || 'uknw';
-    const courseNum = (course.match(/^\d+/) || [''])[0]; 
-    const courseTopics = progressData.filter(d => d.course === course);
-    const topicIndex = courseTopics.findIndex(d => d.topic === topic) + 1; 
-    const fileName = `${fieldCode}${courseNum}${topicIndex}.txt`;
 
-    try {
-        const res = await fetch(`./notes/${fileName}`);
-        if (!res.ok) throw new Error('Not found');
-        
-        const rawMarkdown = await res.text();
-        
-        // 1. Prepare Modal UI
-        document.getElementById('notesModalTitle').textContent = topic;
-        document.getElementById('notesModalSubtitle').textContent = course;
-        const contentBox = document.getElementById('notesModalContent');
-        
-        // 2. Parse Markdown to HTML
-        contentBox.innerHTML = marked.parse(rawMarkdown);
-        
-        // 3. Command MathJax to render LaTeX equations
-        if (window.MathJax) {
-            MathJax.typesetPromise([contentBox]).catch(function (err) {
-                console.error('MathJax error: ', err.message);
-            });
-        }
-
-        // 4. Open Modal and Lock Background Scrolling
-        document.getElementById('notesModalOverlay').classList.remove('hidden');
-        document.body.style.overflow = 'hidden'; 
-        
-    } catch (err) {
-        // Silently pop up a subtle toast instead of breaking flow
-        showToast(`Missing file: ${fileName}`);
-    }
-}
-
-function closeNotesModal(e) {
-    // If an event is passed, check if the user clicked the dark overlay, not the white box
-    if (e && e.target.id !== 'notesModalOverlay') return;
-    
-    document.getElementById('notesModalOverlay').classList.add('hidden');
-    document.getElementById('notesModalContent').innerHTML = ''; // Free memory
-    document.body.style.overflow = ''; // Unlock Background Scrolling
-}
 // ─── INDEXEDDB SETUP ─────────────────────────────────────────────
 const DB_NAME = "ECEExamDB"; const DB_VERSION = 1; let examDB;
 function initIndexedDB() {
@@ -827,7 +769,7 @@ function toggleSidebar() {
 }
 
 // ─── IMPORT / EXPORT ────────────────────────────────────────────
-const STORAGE_KEYS = ['eceTimerState', 'eceStudyInput', 'eceRestInput', 'eceScoreTracker', 'eceTopicsTracker', 'eceMasteryTracker', 'eceActiveTab', 'eceExamHistory'];
+const STORAGE_KEYS = ['eceTimerState', 'eceStudyInput', 'eceRestInput', 'eceTopicsTracker', 'eceMasteryTracker', 'eceActiveTab', 'eceExamHistory', 'eceActiveExamSession', 'eceExamDurationMinutes'];
 function openExportModal() { document.getElementById('exportModal').classList.remove('hidden'); }
 function closeExportModal() { document.getElementById('exportModal').classList.add('hidden'); }
 function exportDataToFile() {
@@ -877,10 +819,15 @@ async function handleBatchExtraction(event) {
                 let questionText = questionCell.textContent.trim().replace(/\s+/g, ' ');
 
                 let correctAnswer = cells[2].textContent.trim().replace(/\s+/g, ' ');
+                
+                // EXTRACT MY ANSWER: Grab the text from the 4th column (cells[3])
+                let myAnswer = cells[3].textContent.trim().replace(/\s+/g, ' ');
+                
                 let isCorrect = cells[3].querySelector('.text-success') !== null;
                 let resultText = isCorrect ? 'correct' : 'wrong';
 
-                extractedText += `${questionText}| ${correctAnswer}| ${resultText}\n`;
+                // MODIFIED OUTPUT: question | my answer | correct answer | wrong/correct
+                extractedText += `${questionText}| ${myAnswer}| ${correctAnswer}| ${resultText}\n`;
                 questionCount++;
             }
         });
@@ -1089,75 +1036,62 @@ function updateSessionDisplay() {
     document.getElementById('sidebarCycles').textContent = cycleCount + ' cycles completed';
 }
 
-// ─── SCORE TRACKER ────────────────────────────────────────────────────────────
-const defaultScoreData = { labels: ['Weekly Exam 1','Weekly Exam 2','Weekly Exam 3'], maxScores: { MATH:[50,50,50], ELEX:[50,50,50], GEAS:[50,50,50], EST:[50,50,50] }, scores: { MATH:['','',''], ELEX:['','',''], GEAS:['','',''], EST:['','',''] } };
-function getScoreData() {
-    const saved = localStorage.getItem('eceScoreTracker');
-    if (saved) { try { let p = JSON.parse(saved); if (!p.maxScores) { p.maxScores = { MATH:p.labels.map(()=>50), ELEX:p.labels.map(()=>50), GEAS:p.labels.map(()=>50), EST:p.labels.map(()=>50) }; saveScoreData(p); } return p; } catch(e) { return JSON.parse(JSON.stringify(defaultScoreData)); } }
-    return JSON.parse(JSON.stringify(defaultScoreData));
-}
-function saveScoreData(d) { localStorage.setItem('eceScoreTracker', JSON.stringify(d)); }
 
-function renderScoreTable() {
-    const data = getScoreData();
-    let hHTML = `<tr><th style="text-align:center;width:120px;border-right:1px solid var(--border-subtle); position: sticky; left: 0; z-index: 40; background: #070d19;">Subject</th>`;
-    data.labels.forEach((l,i) => { hHTML += `<th style="min-width:150px;white-space:nowrap;border-right:1px solid rgba(255,255,255,0.02);"><div style="display:flex;justify-content:center;gap:8px;align-items:center;"><span style="color:var(--text-secondary);">${l}</span><button onclick="deleteExam(${i})" style="color:var(--text-muted);background:none;border:none;cursor:pointer;opacity:0.5;font-size:0.8rem;" onmouseover="this.style.opacity=1;this.style.color='var(--accent-red)'" onmouseout="this.style.opacity=0.5;this.style.color='var(--text-muted)'"><i class="fa-solid fa-xmark"></i></button></div></th>`; });
-    hHTML += '</tr>'; document.getElementById('scoreTableHeader').innerHTML = hHTML;
-    
-    let bHTML = '';
-    [{id:'MATH',cls:'subject-math'},{id:'ELEX',cls:'subject-elex'},{id:'GEAS',cls:'subject-geas'},{id:'EST',cls:'subject-est'}].forEach(sub => {
-        bHTML += `<tr><td style="text-align:center; border-right:1px solid var(--border-subtle); background:#070d19; position: sticky; left: 0; z-index: 20;"><span class="subject-label ${sub.cls}">${sub.id}</span></td>`;
-        data.labels.forEach((_,i) => {
-            const val = data.scores[sub.id][i]; const maxVal = data.maxScores[sub.id][i];
-            if (val === 'N/A') { bHTML += `<td style="background:rgba(0,0,0,0.1);text-align:center;border-right:1px solid rgba(255,255,255,0.02);"><span class="muted-data">N/A</span></td>`; } 
-            else {
-                let pct = ''; if (val !== '' && val !== null && val !== undefined) pct = ((parseFloat(val)/parseFloat(maxVal))*100).toFixed(1)+'%';
-                bHTML += `<td style="border-right:1px solid rgba(255,255,255,0.02);"><div style="display:flex;flex-direction:column;align-items:center;"><div class="score-cell-wrap"><input type="number" min="0" placeholder="—" class="score-input" value="${val!==null&&val!==''?val:''}" onchange="updateSingleScore('${sub.id}',${i},this.value)" oninput="updateSingleScore('${sub.id}',${i},this.value)"><span class="divider-slash">/</span><input type="number" min="1" class="max-input" value="${maxVal}" onchange="updateMaxScore('${sub.id}',${i},this.value)"></div><div class="pct-badge">${pct}</div></div></td>`;
-            }
-        });
-        bHTML += '</tr>';
-    });
-    document.getElementById('scoreTableBody').innerHTML = bHTML;
-}
 
-function updateMaxScore(sub,i,value) {
-    const data = getScoreData(); let n = parseFloat(value); if(isNaN(n)||n<1) n=50; data.maxScores[sub][i] = n;
-    saveScoreData(data); renderScoreTable();
-}
-
-function updateSingleScore(sub,i,value) {
-    const data = getScoreData(); data.scores[sub][i] = value === '' ? '' : value; saveScoreData(data);
-    const tds = document.querySelectorAll(`#scoreTableBody tr:nth-child(${['MATH','ELEX','GEAS','EST'].indexOf(sub)+1}) td`);
-    if(tds[i+1]) { const badge = tds[i+1].querySelector('.pct-badge'); if(badge) { const maxVal=data.maxScores[sub][i]; badge.textContent=value!==''?((parseFloat(value)/parseFloat(maxVal))*100).toFixed(1)+'%':''; }}
-}
-
-function openAddExamModal() { document.getElementById('addExamModal').classList.remove('hidden'); document.getElementById('newExamName').value=''; document.getElementById('newExamSubject').value='ALL'; }
-function closeAddExamModal() { document.getElementById('addExamModal').classList.add('hidden'); }
-function confirmAddExam() {
-    const name = document.getElementById('newExamName').value.trim(); const subject = document.getElementById('newExamSubject').value; if (!name) return;
-    const data = getScoreData(); data.labels.push(name);
-    ['MATH','ELEX','GEAS','EST'].forEach(s => { if (subject === 'ALL' || subject === s) { data.scores[s].push(''); data.maxScores[s].push(50); } else { data.scores[s].push('N/A'); data.maxScores[s].push(0); } });
-    saveScoreData(data); renderScoreTable(); closeAddExamModal();
-}
-function deleteExam(index) {
-    if (!confirm("Delete this exam?")) return; const data = getScoreData(); data.labels.splice(index,1);
-    ['MATH','ELEX','GEAS','EST'].forEach(s => { data.scores[s].splice(index,1); data.maxScores[s].splice(index,1); });
-    saveScoreData(data); renderScoreTable();
-}
-function resetScores() { if(confirm('Reset all exam scores?')) { localStorage.removeItem('eceScoreTracker'); renderScoreTable(); } }
-
-// ─── MASTERY & SMART SORT ──────────────────────────────────────────────────
+// ─── DIRECT TABLE OF SPECIFICATIONS (TOS) & TOPIC MASTERY (Specs #1, #9) ────
 const rawProgressData = [
-    ["Mathematics","1.0 Differential Calculus","Functions, Continuity, and Limits"],["Mathematics","1.0 Differential Calculus","Derivatives and Its Applications"],
-    ["Electronics","1.0 DC Electrical Circuits","Resistive Network"],["Electronics","1.0 DC Electrical Circuits","Mesh and Node Equations"],
-    ["GEAS","1.0 Chemistry for Engineers","Energy"],["GEAS","1.0 Chemistry for Engineers","Chemistry of Engg Materials"],
-    ["EST","1.0 Signals, Spectra, Signal Processing","Classification and Characteristics of signals"]
+    ["Mathematics","1.0 Differential Calculus","Functions, Continuity, and Limits"],["Mathematics","1.0 Differential Calculus","Derivatives and Its Applications"],["Mathematics","1.0 Differential Calculus","Higher-Order Derivatives"],["Mathematics","1.0 Differential Calculus","Parametric Equations"],["Mathematics","1.0 Differential Calculus","Partial Differentiation"],
+    ["Mathematics","2.0 Integral Calculus","Integration Concepts/Formulas"],["Mathematics","2.0 Integral Calculus","Integration Techniques"],["Mathematics","2.0 Integral Calculus","Improper Integrals"],["Mathematics","2.0 Integral Calculus","Application of Integral"],["Mathematics","2.0 Integral Calculus","Multiple Integration and its applications"],
+    ["Mathematics","3.0 Differential Equation","First-Order, First-Degree ODE and its Applications"],["Mathematics","3.0 Differential Equation","Higher-Order ODE and its Application"],["Mathematics","3.0 Differential Equation","Laplace Transforms, Inverses, and its applications"],
+    ["Mathematics","4.0 Advanced Engineering Mathematics for ECE","Complex Numbers and its Applications"],["Mathematics","4.0 Advanced Engineering Mathematics for ECE","Series and Transforms (Power Series, Bessel, Legendre, Fourier Series and Applications; Fourier Transforms, Inverses, and applications)"],["Mathematics","4.0 Advanced Engineering Mathematics for ECE","Ordinary and Partial Differential Equations"],["Mathematics","4.0 Advanced Engineering Mathematics for ECE","Simultaneous linear and non-linear equations"],["Mathematics","4.0 Advanced Engineering Mathematics for ECE","Numerical Differentiation, Integration and Optimization"],
+    ["Mathematics","5.0 Engineering Data Analysis","Obtaining Data"],["Mathematics","5.0 Engineering Data Analysis","Statistical Sampling, distribution, and intervals"],["Mathematics","5.0 Engineering Data Analysis","Test of Hypothesis"],["Mathematics","5.0 Engineering Data Analysis","Regression and Correlation"],["Mathematics","5.0 Engineering Data Analysis","Design of experiments"],
+    ["Mathematics","6.0 Electromagnetics","Vector Analysis"],["Mathematics","6.0 Electromagnetics","Directional derivative, gradient, divergence, curl"],["Mathematics","6.0 Electromagnetics","Integral Theorems, Green's Lemma, Divergence Theorem and Strokes' Theorem"],
+    ["Mathematics","7.0 Signals, Spectra & Signal Processing","Z-Transforms"],["Mathematics","7.0 Signals, Spectra & Signal Processing","Convolution"],["Mathematics","7.0 Signals, Spectra & Signal Processing","Correlation"],
+    ["Mathematics","8.0 Feedback and Control Systems","Pole and zero determination"],["Mathematics","8.0 Feedback and Control Systems","Transient response"],["Mathematics","8.0 Feedback and Control Systems","Block diagram and signal flow"],
+    ["GEAS","1.0 Chemistry for Engineers","Energy"],["GEAS","1.0 Chemistry for Engineers","Chemistry of Engg Materials"],["GEAS","1.0 Chemistry for Engineers","Chemistry of the Nano materials"],["GEAS","1.0 Chemistry for Engineers","Chemistry of the Environment"],["GEAS","1.0 Chemistry for Engineers","Special Topics specific to the field of expertise"],
+    ["GEAS","2.0 Physics for Engineers","Work, Energy and Power"],["GEAS","2.0 Physics for Engineers","Impulse and Momentum"],["GEAS","2.0 Physics for Engineers","Kinematics"],["GEAS","2.0 Physics for Engineers","Dynamics"],["GEAS","2.0 Physics for Engineers","Rotation and Dynamic of Rotation"],["GEAS","2.0 Physics for Engineers","Elasticity"],["GEAS","2.0 Physics for Engineers","Oscillations/Waves"],["GEAS","2.0 Physics for Engineers","Fluids"],["GEAS","2.0 Physics for Engineers","Heat Transfer"],["GEAS","2.0 Physics for Engineers","Electrostatics"],["GEAS","2.0 Physics for Engineers","Electricity"],["GEAS","2.0 Physics for Engineers","Magnetism"],["GEAS","2.0 Physics for Engineers","Optics"],
+    ["GEAS","3.0 Engineering Economics","Engg Economics Introduction Terms"],["GEAS","3.0 Engineering Economics","Money-Time Relationship and Equivalence"],["GEAS","3.0 Engineering Economics","Basic Economy Study Methods"],["GEAS","3.0 Engineering Economics","Decisions Under Certainty"],["GEAS","3.0 Engineering Economics","Decisions Recognizing Risk"],["GEAS","3.0 Engineering Economics","Decision Admitting Uncertainty"],
+    ["GEAS","4.0 Engineering Management","Evolution of Mgt Theory"],["GEAS","4.0 Engineering Management","Management and Its Function"],["GEAS","4.0 Engineering Management","Planning, Leading, Organizing and Controlling"],["GEAS","4.0 Engineering Management","Managing Product and Service Operations"],["GEAS","4.0 Engineering Management","Managing the Marketing Function"],["GEAS","4.0 Engineering Management","Managing the Finance Function"],
+    ["GEAS","5.0 Technopreneurship 101","Technopreneurship Introduction"],["GEAS","5.0 Technopreneurship 101","Customers"],["GEAS","5.0 Technopreneurship 101","Value Proposition"],["GEAS","5.0 Technopreneurship 101","Market Identification and Analysis"],["GEAS","5.0 Technopreneurship 101","Creating Competitive Advantage"],["GEAS","5.0 Technopreneurship 101","Business Models"],["GEAS","5.0 Technopreneurship 101","Introduction to Intellectual Property"],["GEAS","5.0 Technopreneurship 101","Execution and Business Plan"],["GEAS","5.0 Technopreneurship 101","Financial Analysis and Accounting Basics"],["GEAS","5.0 Technopreneurship 101","Raising Capital"],["GEAS","5.0 Technopreneurship 101","Ethics, social responsibility, and Globalization"],
+    ["GEAS","6.0 Physics 2","Thermodynamics"],["GEAS","6.0 Physics 2","Condensed Matter"],["GEAS","6.0 Physics 2","Atomic/Nuclear"],["GEAS","6.0 Physics 2","Electricity"],["GEAS","6.0 Physics 2","Magnetism"],["GEAS","6.0 Physics 2","EM Induction"],["GEAS","6.0 Physics 2","Inductance/AC"],["GEAS","6.0 Physics 2","Optics"],
+    ["GEAS","7.0 Materials Science and Engineering","Review Fundamentals"],["GEAS","7.0 Materials Science and Engineering","Modern material's atomic structure and interatomic bonding"],["GEAS","7.0 Materials Science and Engineering","The structure of crystalline materials"],["GEAS","7.0 Materials Science and Engineering","Crystalline and non-crystalline materials"],["GEAS","7.0 Materials Science and Engineering","Imperfections in solid"],["GEAS","7.0 Materials Science and Engineering","Diffusion in solids"],["GEAS","7.0 Materials Science and Engineering","Mechanical properties of metals"],["GEAS","7.0 Materials Science and Engineering","Application and Processing of metal alloys"],["GEAS","7.0 Materials Science and Engineering","Structure and properties of ceramics"],["GEAS","7.0 Materials Science and Engineering","Applications and processing of ceramics"],["GEAS","7.0 Materials Science and Engineering","Polymer textures and properties"],["GEAS","7.0 Materials Science and Engineering","Applications and processing of polymers"],["GEAS","7.0 Materials Science and Engineering","Composites"],["GEAS","7.0 Materials Science and Engineering","Electrical, Dielectric, Magnetic, Optical, and Thermal properties"],["GEAS","7.0 Materials Science and Engineering","Economic, environmental, and societal issues in Materials science and Engg"],
+    ["GEAS","8.0 Computer Programming","Introduction to Object Oriented Programming and UML"],["GEAS","8.0 Computer Programming","Object-Oriented Analysis and Design"],["GEAS","8.0 Computer Programming","Programming Language Fundamentals"],["GEAS","8.0 Computer Programming","Advanced Programming Language Fundamentals"],["GEAS","8.0 Computer Programming","Exception Handling"],["GEAS","8.0 Computer Programming","Graphical User Interface Programming"],
+    ["GEAS","9.0 Environment Science and Engineering","Nature and Ecology"],["GEAS","9.0 Environment Science and Engineering","Natural Systems and Resources"],["GEAS","9.0 Environment Science and Engineering","Environmental Concerns and Crisis"],["GEAS","9.0 Environment Science and Engineering","Environmental Impact Assessment"],["GEAS","9.0 Environment Science and Engineering","Sustainable Development"],
+    ["GEAS","10.0 ECE Laws, Contracts, Ethics, Standards & Safety","Fundamentals of the Laws, Obligations and Contracts"],["GEAS","10.0 ECE Laws, Contracts, Ethics, Standards & Safety","Pledge of ECE & CSC Guidelines"],["GEAS","10.0 ECE Laws, Contracts, Ethics, Standards & Safety","The Board Examination"],["GEAS","10.0 ECE Laws, Contracts, Ethics, Standards & Safety","Regulating the ECE Procession (PRC)"],["GEAS","10.0 ECE Laws, Contracts, Ethics, Standards & Safety","Practicing the ECE Profession"],["GEAS","10.0 ECE Laws, Contracts, Ethics, Standards & Safety","Other ECE Related Statutes"],["GEAS","10.0 ECE Laws, Contracts, Ethics, Standards & Safety","Safety Standards"],["GEAS","10.0 ECE Laws, Contracts, Ethics, Standards & Safety","PEC Codes"],
+    ["GEAS","11.0 CAD","Introduction to CAD Software and its environment"],["GEAS","11.0 CAD","Snapping and construction elements"],["GEAS","11.0 CAD","Dimensioning, Plotting and inputting of images"],
+    ["Electronics","1.0 DC Electrical Circuits","Resistive Network"],["Electronics","1.0 DC Electrical Circuits","Mesh and Node Equations"],["Electronics","1.0 DC Electrical Circuits","Network Theorems"],["Electronics","1.0 DC Electrical Circuits","Transient Analysis"],["Electronics","1.0 DC Electrical Circuits","Solution to DC Network Problems"],
+    ["Electronics","2.0 AC Electrical Circuits","Solution to AC Network Problems"],["Electronics","2.0 AC Electrical Circuits","Impedance and Admittance"],["Electronics","2.0 AC Electrical Circuits","Resonance"],["Electronics","2.0 AC Electrical Circuits","Power in AC Circuits"],["Electronics","2.0 AC Electrical Circuits","Two-Port Network Parameters and Transfer Function"],
+    ["Electronics","3.0 Electromagnetics","Steady Electric and Magnetic Fields"],["Electronics","3.0 Electromagnetics","Dielectric and Magnetic Materials"],["Electronics","3.0 Electromagnetics","Coupled and Magnetic Circuits"],["Electronics","3.0 Electromagnetics","Time-Varying Fields and Maxwell's Equation"],
+    ["Electronics","4.0 Electronic Devices and Circuits","Diode Wave Shaping Circuits and Special Diode Applications"],["Electronics","4.0 Electronic Devices and Circuits","BJT and FET Small Signal Analysis"],["Electronics","4.0 Electronic Devices and Circuits","Diode Equivalent Circuits"],["Electronics","4.0 Electronic Devices and Circuits","Voltage Multipliers, Power Supply, and Voltage Regulation"],["Electronics","4.0 Electronic Devices and Circuits","Bipolar Junction Transistor and FET"],
+    ["Electronics","5.0 Electronic Circuit Analysis and Design","BJT and FET Frequency Response"],["Electronics","5.0 Electronic Circuit Analysis and Design","Cascade and Cascode Connections"],["Electronics","5.0 Electronic Circuit Analysis and Design","Current Mirrors and Current Source"],["Electronics","5.0 Electronic Circuit Analysis and Design","Differential and Operational Amplifier"],["Electronics","5.0 Electronic Circuit Analysis and Design","Feedback Systems, Oscillators, and Filters"],
+    ["Electronics","6.0 Electronic Systems and Design","SCR's, UJT, PUT, TRIAC, DIAC, and other Thyristors"],["Electronics","6.0 Electronic Systems and Design","Optoelectronic Devices and Sensors"],["Electronics","6.0 Electronic Systems and Design","Transducers, Data Acquisition, and Interfacing Techniques"],["Electronics","6.0 Electronic Systems and Design","Programmable Logic Controllers"],["Electronics","6.0 Electronic Systems and Design","Design and Integration in Building Management Systems and HVAC Controls"],["Electronics","6.0 Electronic Systems and Design","Security, Safety, and Surveillance Control Systems"],["Electronics","6.0 Electronic Systems and Design","Audio-Video and Lighting Controls"],
+    ["Electronics","7.0 Logic Circuits and Switching Theory","Boolean Algebra and Logic Gates"],["Electronics","7.0 Logic Circuits and Switching Theory","Minimization of Combinational Logic Circuits"],["Electronics","7.0 Logic Circuits and Switching Theory","Sequential Logic Circuits"],["Electronics","7.0 Logic Circuits and Switching Theory","Algorithmic State Machine (ASM)"],["Electronics","7.0 Logic Circuits and Switching Theory","Asynchronous Sequential Logic"],
+    ["Electronics","8.0 Microprocessor & Microcontroller Systems and Design","Microprocessor Unit"],["Electronics","8.0 Microprocessor & Microcontroller Systems and Design","Memory Subsystem"],["Electronics","8.0 Microprocessor & Microcontroller Systems and Design","I/O Subsystem"],["Electronics","8.0 Microprocessor & Microcontroller Systems and Design","Instruction Set Architecture and Assembly Programming"],["Electronics","8.0 Microprocessor & Microcontroller Systems and Design","Microcontrollers"],
+    ["Electronics","9.0 Feedback and Control Systems","Block Diagram Representation and Signal Flow Graphs"],["Electronics","9.0 Feedback and Control Systems","LTI Systems and Transient Analysis"],["Electronics","9.0 Feedback and Control Systems","System Modeling and Transfer Function"],["Electronics","9.0 Feedback and Control Systems","Poles and Zeros, Root Locus, and Stability Analysis"],["Electronics","9.0 Feedback and Control Systems","Steady State Analysis and Frequency Response"],
+    ["EST","1.0 Signals, Spectra, Signal Processing","Classification and Characteristics of signals"],["EST","1.0 Signals, Spectra, Signal Processing","Sampling theorem and Aliasing"],["EST","1.0 Signals, Spectra, Signal Processing","Difference equations for FIR and IIR filters"],["EST","1.0 Signals, Spectra, Signal Processing","Convolution and correlation"],["EST","1.0 Signals, Spectra, Signal Processing","Z transforms"],["EST","1.0 Signals, Spectra, Signal Processing","Pole-zero-gain filters"],["EST","1.0 Signals, Spectra, Signal Processing","Fourier transforms"],["EST","1.0 Signals, Spectra, Signal Processing","Filtering, FIR/IIR"],
+    ["EST","2.0 Principles of Communications","Introduction to Communications Systems"],["EST","2.0 Principles of Communications","Noise"],["EST","2.0 Principles of Communications","Amplitude Modulation"],["EST","2.0 Principles of Communications","Single-Sideband Techniques"],["EST","2.0 Principles of Communications","Frequency Modulation"],["EST","2.0 Principles of Communications","Radio Receivers"],["EST","2.0 Principles of Communications","Pulse Modulation"],["EST","2.0 Principles of Communications","Digital Modulation"],["EST","2.0 Principles of Communications","Broadband Communication System"],
+    ["EST","3.0 Digital Communications","Introduction to Digital Communications Systems"],["EST","3.0 Digital Communications","Digital Transmission"],["EST","3.0 Digital Communications","PAM, PWM, PPM, Pulse Code Modulation"],["EST","3.0 Digital Communications","Digital Communications (ASK, FSK, PSK, QAM)"],["EST","3.0 Digital Communications","Basics of Information Theory, Error Detection"],["EST","3.0 Digital Communications","FDM, TDM, WDM, FDMA, CDMA, TDMA"],
+    ["EST","4.0 Transmission and Antenna Systems","Transmission Lines Circuits, losses and parameters, Matching TL, Smith Chart"],["EST","4.0 Transmission and Antenna Systems","Radio Wave Propagation, Power Density and Field Strength Calculations"],["EST","4.0 Transmission and Antenna Systems","Antenna Systems"],["EST","4.0 Transmission and Antenna Systems","Wave guides, Fiber Optics"],
+    ["EST","5.0 Electronics 3: Electronic Systems and Design","Optoelectronic Devices and Sensors, Transducers"],["EST","5.0 Electronics 3: Electronic Systems and Design","Interfacing techniques, Programmable Logic Controllers"],["EST","5.0 Electronics 3: Electronic Systems and Design","Building Management Systems including HVAC Controls"],["EST","5.0 Electronics 3: Electronic Systems and Design","Security and Surveillance Control System"],["EST","5.0 Electronics 3: Electronic Systems and Design","Audio-Video and Lighting Controls"],["EST","5.0 Electronics 3: Electronic Systems and Design","Supervisory Controls and Data Acquisition"],["EST","5.0 Electronics 3: Electronic Systems and Design","Fire and Life Safety Controls"],
+    ["EST","6.0 Data Communications","Introduction to Data Communications"],["EST","6.0 Data Communications","Category of Data Communication"],["EST","6.0 Data Communications","Configurations and Network Topology"],["EST","6.0 Data Communications","Transmission Modes, Two-wire vs. Four-Wire Circuits"],["EST","6.0 Data Communications","Types of Synchronization"],["EST","6.0 Data Communications","Network Components (Terminal, multiplexer, concentrators, LCU, FEP, Serial Interface)"],["EST","6.0 Data Communications","Security, Cryptography"],["EST","6.0 Data Communications","Open System Interconnection"],["EST","6.0 Data Communications","System Network Architecture, TCP/IP Architecture"],["EST","6.0 Data Communications","Character-Oriented Protocols, Bit-Oriented Protocols"],["EST","6.0 Data Communications","LAN/MAN/WAN/GAN, ISDN/B-ISDN"]
 ];
 
+const defaultMasterySeed = {"topic_0":"Intermediate","topic_1":"Intermediate","topic_2":"Intermediate","topic_3":"Intermediate","topic_4":"Intermediate","topic_5":"Intermediate","topic_6":"Intermediate","topic_7":"Intermediate","topic_8":"Intermediate","topic_9":"Intermediate","topic_10":"Intermediate","topic_11":"Intermediate","topic_13":"Intermediate","topic_12":"Intermediate","topic_14":"Low Mastery","topic_15":"Low Mastery","topic_16":"Intermediate","topic_17":"Low Mastery","topic_24":"Intermediate","topic_29":"High Mastery","topic_26":"Intermediate","topic_118":"Intermediate","topic_119":"Low Mastery","topic_120":"Intermediate","topic_121":"Very Low","topic_122":"Intermediate","topic_123":"Intermediate","topic_124":"Intermediate","topic_125":"Intermediate","topic_126":"Low Mastery","topic_128":"Intermediate","topic_129":"Very Low","topic_131":"Low Mastery","topic_130":"Intermediate","topic_132":"Intermediate","topic_133":"Intermediate","topic_134":"Intermediate","topic_135":"Intermediate","topic_149":"Intermediate","topic_150":"Low Mastery","topic_162":"Very Low","topic_172":"Intermediate","topic_173":"Intermediate","topic_174":"Intermediate","topic_175":"Low Mastery","topic_176":"Intermediate","topic_177":"Low Mastery","topic_164":"Intermediate","topic_165":"Intermediate","topic_189":"Intermediate","topic_188":"Intermediate","topic_187":"Intermediate","topic_186":"Intermediate","topic_185":"Low Mastery","topic_184":"Low Mastery","topic_183":"Low Mastery","topic_182":"Low Mastery","topic_181":"Intermediate","topic_180":"Intermediate","topic_179":"Intermediate","topic_178":"Intermediate","topic_190":"Intermediate","topic_198":"Low Mastery","topic_199":"Low Mastery","topic_200":"Intermediate","topic_201":"Intermediate","topic_136":"Intermediate","topic_137":"Low Mastery","topic_138":"Low Mastery","topic_139":"Low Mastery","topic_140":"Low Mastery","topic_141":"Very Low","topic_142":"Very Low","topic_23":"Intermediate","topic_25":"Low Mastery","topic_27":"Intermediate","topic_28":"Low Mastery","topic_30":"Low Mastery","topic_31":"Intermediate","topic_51":"Intermediate","topic_50":"Intermediate","topic_52":"Intermediate","topic_73":"Low Mastery","topic_74":"Intermediate","topic_75":"Intermediate","topic_76":"Intermediate","topic_77":"Intermediate","topic_78":"Intermediate","topic_79":"Intermediate","topic_80":"Intermediate","topic_81":"Very Low","topic_82":"Very Low","topic_83":"Very Low","topic_84":"Very Low","topic_127":"Intermediate","topic_146":"Intermediate","topic_151":"Low Mastery","topic_154":"Low Mastery","topic_158":"Very Low","topic_147":"Intermediate","topic_155":"Very Low","topic_156":"Very Low","topic_161":"Very Low","topic_160":"Very Low","topic_163":"Very Low","topic_159":"Intermediate","topic_143":"Intermediate","topic_144":"Intermediate","topic_145":"Very Low","topic_152":"Low Mastery","topic_153":"Very Low","topic_157":"Very Low","topic_47":"Low Mastery","topic_48":"Low Mastery","topic_33":"Low Mastery","topic_35":"Low Mastery","topic_37":"Intermediate","topic_39":"Intermediate","topic_32":"Low Mastery","topic_34":"Low Mastery","topic_36":"Low Mastery","topic_18":"Low Mastery","topic_19":"Low Mastery","topic_20":"Low Mastery","topic_21":"Low Mastery","topic_22":"Low Mastery","topic_148":"Very Low"};
+
 function getProgressData() {
-    try { const saved = localStorage.getItem('eceTopicsTracker'); if (saved) return JSON.parse(saved); } catch(e) {}
+    try {
+        const saved = localStorage.getItem('eceTopicsTracker');
+        if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed.length >= 200) return parsed;
+        }
+    } catch(e) {}
     const defaultData = rawProgressData.map((d,i) => ({ id:`topic_${i}`, subject:d[0], course:d[1], topic:d[2] }));
-    localStorage.setItem('eceTopicsTracker', JSON.stringify(defaultData)); return defaultData;
+    localStorage.setItem('eceTopicsTracker', JSON.stringify(defaultData));
+    if (!localStorage.getItem('eceMasteryTracker')) {
+        localStorage.setItem('eceMasteryTracker', JSON.stringify(defaultMasterySeed));
+    }
+    return defaultData;
 }
 let progressData = getProgressData();
 
@@ -1187,11 +1121,7 @@ function toggleSmartSort() {
     currentSortOrder = 'none';
     document.getElementById('sortMasteryIcon').className = 'fa-solid fa-sort';
     const btn = document.getElementById('btnSmartSort');
-    if (isSmartSortActive) {
-        btn.style.color = 'var(--amber-400)'; 
-    } else {
-        btn.style.color = 'var(--text-muted)';
-    }
+    btn.style.color = isSmartSortActive ? 'var(--accent-amber)' : 'var(--text-muted)';
     renderProgress();
 }
 
@@ -1199,6 +1129,7 @@ function getSavedMastery(id) { try { return (JSON.parse(localStorage.getItem('ec
 function updateMastery(id, value, el) {
     try { const saved = JSON.parse(localStorage.getItem('eceMasteryTracker') || '{}'); saved[id] = value; localStorage.setItem('eceMasteryTracker', JSON.stringify(saved)); } catch(e) {}
     applyMasteryColor(el, value);
+    renderTOSDistributionBar();
     if (isSmartSortActive) renderProgress();
 }
 function resetMastery() { if(confirm('Reset all mastery levels?')) { localStorage.removeItem('eceMasteryTracker'); renderProgress(); } }
@@ -1211,10 +1142,42 @@ function applyMasteryColor(el, value) {
 
 function getSubjectStyle(subject) { return { Mathematics:'subject-math', Electronics:'subject-elex', GEAS:'subject-geas', EST:'subject-est' }[subject] || ''; }
 
+function renderTOSDistributionBar() {
+    const bar = document.getElementById('tosDistributionBar');
+    if (!bar) return;
+    const subjects = [
+        { name: 'Mathematics', short: 'MATH', cls: 'text-blue-400', border: 'border-blue-500/20' },
+        { name: 'GEAS', short: 'GEAS', cls: 'text-emerald-400', border: 'border-emerald-500/20' },
+        { name: 'Electronics', short: 'ELEX', cls: 'text-red-400', border: 'border-red-500/20' },
+        { name: 'EST', short: 'EST', cls: 'text-amber-400', border: 'border-amber-500/20' }
+    ];
+    const masteryWeights = { 'High Mastery': 1.0, 'Intermediate': 0.75, 'Low Mastery': 0.4, 'Very Low': 0.15, 'Unassessed': 0 };
+    bar.innerHTML = subjects.map(sub => {
+        const topics = progressData.filter(d => d.subject === sub.name);
+        const totalTopics = topics.length || 1;
+        const courses = new Set(topics.map(t => t.course)).size;
+        const readinessSum = topics.reduce((acc, t) => acc + (masteryWeights[getSavedMastery(t.id)] || 0), 0);
+        const readinessPct = Math.round((readinessSum / totalTopics) * 100);
+        return `
+            <div class="p-3.5 rounded-xl bg-black/25 border ${sub.border} flex flex-col justify-between">
+                <div class="flex justify-between items-center mb-1">
+                    <span class="font-bold text-xs uppercase tracking-wider ${sub.cls}">${sub.short} TOS</span>
+                    <span class="font-mono text-xs text-white/80 font-semibold">${readinessPct}% Ready</span>
+                </div>
+                <div class="text-[0.72rem] text-white/50">${courses} Courses • ${totalTopics} Topics • 100 Items</div>
+            </div>`;
+    }).join('');
+}
+
 function renderProgress() {
+    renderTOSDistributionBar();
     const filter = document.getElementById('subjectFilter').value;
     let filtered = filter === 'ALL' ? [...progressData] : progressData.filter(d => d.subject === filter);
-    
+
+    // Precompute subject counts for automatic 100-item TOS weight distribution
+    const subjectCounts = {};
+    progressData.forEach(d => { subjectCounts[d.subject] = (subjectCounts[d.subject] || 0) + 1; });
+
     if (isSmartSortActive) {
         const masteryBaseScore = { 'Unassessed': 4000, 'Very Low': 3000, 'Low Mastery': 2000, 'Intermediate': 1000 };
         filtered.forEach(item => { item.urgencyScore = (masteryBaseScore[getSavedMastery(item.id)] || 0) + 1; });
@@ -1226,26 +1189,27 @@ function renderProgress() {
     }
     
     const fragment = document.createDocumentFragment();
-    
     filtered.forEach((row, index) => {
-        const safeTopic = row.topic.replace(/'/g, "\\'");
-        const safeCourse = row.course.replace(/'/g, "\\'");
         const mastery = getSavedMastery(row.id);
         const tr = document.createElement('tr');
-        
         if (isSmartSortActive && index < 5) tr.classList.add('smart-focus-row');
-        
+
+        const subTotal = subjectCounts[row.subject] || 1;
+        const estItems = (100 / subTotal).toFixed(1);
+
         tr.innerHTML = `
             <td style="border-right:1px solid var(--border-subtle);"><span class="subject-label ${getSubjectStyle(row.subject)}">${row.subject}</span></td>
             <td style="color:var(--text-primary);font-weight:500;font-size:0.85rem;border-right:1px solid var(--border-subtle);">${row.course}</td>
             <td style="color:var(--text-secondary);font-size:0.85rem;line-height:1.4;border-right:1px solid var(--border-subtle);">
                 <div class="flex items-center justify-between gap-4">
-                    <span onclick="openNotesModal('${row.subject}', '${safeCourse}', '${safeTopic}')" class="cursor-pointer hover:text-blue-400 hover:underline transition-colors duration-200">${row.topic}</span>
-                    
+                    <span>${row.topic}</span>
                     <div class="flex items-center gap-2">
-                        ${isSmartSortActive && index < 5 ? `<button onclick="switchTab('pomodoro'); resetTimer(); startTimer();" title="Focus on this topic" class="w-8 h-8 shrink-0 rounded flex items-center justify-center border border-white/10 text-white/40 bg-black/20 hover:bg-blue-500/20 hover:text-blue-400 hover:border-blue-500/40 transition-all"><i class="fa-solid fa-play text-xs relative left-[1px]"></i></button>` : ''}
+                        ${isSmartSortActive && index < 5 ? `<button onclick="switchTab('pomodoro'); resetTimer(); startTimer();" data-tooltip="Start Study Timer for Topic" title="Focus on this topic" class="w-8 h-8 shrink-0 rounded flex items-center justify-center border border-white/10 text-white/40 bg-black/20 hover:bg-blue-500/20 hover:text-blue-400 hover:border-blue-500/40 transition-all"><i class="fa-solid fa-play text-xs relative left-[1px]"></i></button>` : ''}
                     </div>
                 </div>
+            </td>
+            <td style="text-align:center;border-right:1px solid var(--border-subtle);font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:var(--text-muted);">
+                ~${estItems} items
             </td>
             <td style="text-align:center;">
                 <select onchange="updateMastery('${row.id}',this.value,this)" class="mastery-select mastery-unassessed">
@@ -1262,7 +1226,6 @@ function renderProgress() {
     const tbody = document.getElementById('progressTableBody');
     tbody.innerHTML = '';
     tbody.appendChild(fragment);
-    
     Array.from(tbody.querySelectorAll('select')).forEach(sel => { applyMasteryColor(sel, sel.value); });
 }
 
@@ -1272,65 +1235,237 @@ function updateCountdown() {
 }
 
 function switchTab(id) {
-    if(!document.getElementById(id)) id = 'dashboard';
+    if (!document.getElementById(id)) id = 'progress';
     document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
     document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
-    document.getElementById(id).classList.add('active'); document.getElementById('btn-'+id).classList.add('active');
+    document.getElementById(id).classList.add('active');
+    const navBtn = document.getElementById('btn-' + id);
+    if (navBtn) navBtn.classList.add('active');
     localStorage.setItem('eceActiveTab', id);
-    const sidebar = document.getElementById('mobileSidebar'); if (sidebar && window.innerWidth < 768 && !sidebar.classList.contains('-translate-x-full')) toggleSidebar();
+    const sidebar = document.getElementById('mobileSidebar');
+    if (sidebar && window.innerWidth < 768 && !sidebar.classList.contains('-translate-x-full')) toggleSidebar();
 }
 
 // ─── EXAM MODE ────────────────────────────────────────────────────────────────
-let examQuestions = []; let examConfidence = []; let examFileName = ''; let examScore = 0; let examTimerInterval = null; let examStartTime = null; let activeExamSubject = 'MATH'; let activeExamId = null; let isRetakeMode = false;
+// ─── EXAM MODE ENGINE (Specs #3, #5, #8, #10, #11, #12) ──────────────────────
+let examQuestions = [];
+let examUserAnswers = [];
+let examConfidence = [];
+let examRapidRevealed = [];
+let examFileName = '';
+let examScore = 0;
+let examTimerInterval = null;
+let examRemainingSeconds = 4 * 3600; // Default 4 hours (14,400 seconds)
+let isExamPaused = false;
+let isRapidMode = false;
+let currentRapidIndex = 0;
+let activeExamSubject = 'MATH';
+let activeExamId = null;
+let isRetakeMode = false;
+
 document.getElementById('examFileInput').addEventListener('change', handleExamUpload);
 
-// Active Exam Exporter
-function exportActiveExam() {
-    if (!examQuestions || examQuestions.length === 0) {
-        alert("No active exam to export.");
-        return;
+function typesetMath(element) {
+    if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise(element ? [element] : undefined).catch(err => console.error('MathJax error:', err));
     }
+}
 
+function saveConfiguredDuration(mins) {
+    const clean = Math.max(1, parseInt(mins) || 240);
+    localStorage.setItem('eceExamDurationMinutes', clean);
+}
+
+function getConfiguredDurationSeconds() {
+    const mins = parseInt(localStorage.getItem('eceExamDurationMinutes') || document.getElementById('examDurationInput')?.value || 240);
+    return Math.max(1, mins) * 60;
+}
+
+function toggleRapidModeSetting(checked) {
+    isRapidMode = checked;
+    localStorage.setItem('eceRapidMode', checked ? 'true' : 'false');
+}
+
+// Fisher-Yates shuffle for questions & choices (Spec #5)
+function shuffleArray(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+}
+
+function randomizeExamQuestions(rawQuestions) {
+    const letters = ['A', 'B', 'C', 'D'];
+    const shuffledQuestions = shuffleArray(rawQuestions);
+
+    return shuffledQuestions.map(q => {
+        const cleanOptions = (q.choices || []).slice(0, 4).map((c, idx) => {
+            const origLetter = letters[idx] || String.fromCharCode(65 + idx);
+            const text = String(c).replace(/^[A-D][\.\)]\s*/i, '').trim();
+            return { origLetter, text };
+        });
+
+        const correctUpper = String(q.answer || 'A').trim().toUpperCase();
+        const shuffledOptions = shuffleArray(cleanOptions);
+        let newCorrectLetter = 'A';
+
+        const newChoices = shuffledOptions.map((opt, idx) => {
+            const assignedLetter = letters[idx];
+            if (opt.origLetter === correctUpper) {
+                newCorrectLetter = assignedLetter;
+            }
+            return `${assignedLetter}. ${opt.text}`;
+        });
+
+        return {
+            ...q,
+            choices: newChoices,
+            answer: newCorrectLetter
+        };
+    });
+}
+
+// Single-Line .txt Exam Parser (Spec #10)
+function parseSingleLineTxtExam(content, fileName) {
+    const lines = content.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const parsed = [];
+    const lineRegex = /^(.*?)\s+A\.\s+(.*?)\s+B\.\s+(.*?)\s+C\.\s+(.*?)\s+D\.\s+(.*?);\s*([A-Da-d])\.\s*(.*?)\.\s*(.*)$/;
+
+    lines.forEach((line, idx) => {
+        const match = line.match(lineRegex);
+        if (match) {
+            parsed.push({
+                topic: fileName.replace(/\.[^/.]+$/, ''),
+                number: idx + 1,
+                question: match[1].trim(),
+                choices: [
+                    `A. ${match[2].trim()}`,
+                    `B. ${match[3].trim()}`,
+                    `C. ${match[4].trim()}`,
+                    `D. ${match[5].trim()}`
+                ],
+                answer: match[6].toUpperCase(),
+                correctAnswerText: match[7].trim(),
+                explanation: match[8].trim()
+            });
+        } else if (line.includes(';')) {
+            // Fallback splitter if period spacing in answer varies slightly
+            const [leftPart, rightPart] = line.split(';').map(s => s.trim());
+            const qMatch = leftPart.match(/^(.*?)\s+A\.\s+(.*?)\s+B\.\s+(.*?)\s+C\.\s+(.*?)\s+D\.\s+(.*)$/);
+            const aMatch = rightPart.match(/^([A-Da-d])\.\s*(.*?)\.\s*(.*)$/);
+            if (qMatch && aMatch) {
+                parsed.push({
+                    topic: fileName.replace(/\.[^/.]+$/, ''),
+                    number: idx + 1,
+                    question: qMatch[1].trim(),
+                    choices: [
+                        `A. ${qMatch[2].trim()}`,
+                        `B. ${qMatch[3].trim()}`,
+                        `C. ${qMatch[4].trim()}`,
+                        `D. ${qMatch[5].trim()}`
+                    ],
+                    answer: aMatch[1].toUpperCase(),
+                    correctAnswerText: aMatch[2].trim(),
+                    explanation: aMatch[3].trim()
+                });
+            }
+        }
+    });
+    return parsed;
+}
+
+// Local State Persistence (Spec #3)
+function saveActiveExamState() {
+    if (!examQuestions || examQuestions.length === 0) return;
+    const state = {
+        examQuestions,
+        examUserAnswers,
+        examConfidence,
+        examRapidRevealed,
+        examFileName,
+        examRemainingSeconds,
+        isExamPaused,
+        isRapidMode,
+        currentRapidIndex,
+        activeExamSubject,
+        activeExamId,
+        isRetakeMode,
+        lastUpdated: Date.now()
+    };
+    localStorage.setItem('eceActiveExamSession', JSON.stringify(state));
+}
+
+function clearActiveExamState() {
+    localStorage.removeItem('eceActiveExamSession');
+}
+
+function restoreActiveExamSession() {
+    const raw = localStorage.getItem('eceActiveExamSession');
+    if (!raw) return false;
+    try {
+        const state = JSON.parse(raw);
+        if (!state.examQuestions || state.examQuestions.length === 0) return false;
+
+        examQuestions = state.examQuestions;
+        examUserAnswers = state.examUserAnswers || Array(examQuestions.length).fill('');
+        examConfidence = state.examConfidence || Array(examQuestions.length).fill('—');
+        examRapidRevealed = state.examRapidRevealed || Array(examQuestions.length).fill(false);
+        examFileName = state.examFileName || 'Restored Exam';
+        examRemainingSeconds = state.examRemainingSeconds ?? getConfiguredDurationSeconds();
+        isExamPaused = !!state.isExamPaused;
+        isRapidMode = !!state.isRapidMode;
+        currentRapidIndex = state.currentRapidIndex || 0;
+        activeExamSubject = state.activeExamSubject || 'MATH';
+        activeExamId = state.activeExamId || null;
+        isRetakeMode = !!state.isRetakeMode;
+
+        switchTab('examMode');
+        startExamUI(true);
+
+        // Scroll to last answered question in standard mode
+        if (!isRapidMode) {
+            let lastAnsweredIdx = -1;
+            for (let i = examUserAnswers.length - 1; i >= 0; i--) {
+                if (examUserAnswers[i] !== '') { lastAnsweredIdx = i; break; }
+            }
+            if (lastAnsweredIdx >= 0) {
+                setTimeout(() => {
+                    const card = document.getElementById(`qCard_${lastAnsweredIdx}`);
+                    if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 250);
+            }
+        }
+        return true;
+    } catch (e) {
+        console.error('Failed to restore exam state:', e);
+        return false;
+    }
+}
+
+function exportActiveExam() {
+    if (!examQuestions || examQuestions.length === 0) { alert("No active exam to export."); return; }
     let exportText = "";
-    const letters = ['A', 'B', 'C', 'D', 'E'];
-
+    const letters = ['A', 'B', 'C', 'D'];
     examQuestions.forEach(q => {
         let questionStr = q.question.trim().replace(/\s+/g, ' ');
         let choicesStr = "";
         let correctAnswerText = "";
-
         q.choices.forEach((choice, index) => {
             const letter = letters[index] || String.fromCharCode(65 + index);
-            
-            let cleanChoice = choice.trim().replace(/\s+/g, ' ');
-            if (cleanChoice.toUpperCase().startsWith(letter + '.') || cleanChoice.toUpperCase().startsWith(letter + ')')) {
-                cleanChoice = cleanChoice.substring(2).trim();
-            }
-            
+            let cleanChoice = choice.trim().replace(/\s+/g, ' ').replace(/^[A-D][\.\)]\s*/i, '');
             choicesStr += `${letter}. ${cleanChoice} `;
-            
-            if (letter === q.answer) {
-                correctAnswerText = cleanChoice;
-            }
+            if (letter === q.answer) correctAnswerText = cleanChoice;
         });
-
         let explanation = q.explanation ? q.explanation.trim().replace(/\s+/g, ' ') : "No explanation.";
-        
-        // Target Format: Question A. choiceA B. choiceB C. choiceC D. choiceD; Letter of the correct answer. Correct Answer. Explanation
         exportText += `${questionStr} ${choicesStr.trim()}; ${q.answer}. ${correctAnswerText}. ${explanation}\n`;
     });
-
     const blob = new Blob([exportText], { type: "text/plain" });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    const dateStr = new Date().toISOString().split('T')[0];
-    const safeName = examFileName ? examFileName.replace(/[^a-zA-Z0-9]/g, '_') : 'Exam_Export';
-    a.download = `${safeName}_${dateStr}.txt`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    const a = document.createElement('a'); a.href = url;
+    a.download = `${(examFileName || 'Exam_Export').replace(/[^a-zA-Z0-9]/g, '_')}_${new Date().toISOString().split('T')[0]}.txt`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
 }
 
 function getExamHistory() { try { return JSON.parse(localStorage.getItem('eceExamHistory') || '[]'); } catch(e) { return []; } }
@@ -1373,7 +1508,10 @@ async function renderAvailableExams() {
                 html += `
                     <div class="repo-card group">
                         <div class="flex flex-col overflow-hidden"><span class="text-white/90 font-medium truncate">${exam.fileName}</span><span class="text-xs text-white/40 mt-1"><i class="fa-solid fa-list-ol mr-1"></i> ${exam.questions.length} items</span></div>
-                        <div class="flex gap-2"><button onclick="deleteAvailableExam('${exam.id}')" class="w-8 h-8 rounded-lg flex items-center justify-center text-white/30 hover:bg-red-500/20 hover:text-red-400"><i class="fa-solid fa-trash"></i></button><button onclick="launchStandardExam('${exam.id}')" class="px-4 py-1.5 rounded-lg bg-white/5 border border-white/10 text-white/80 hover:bg-white/10 font-medium text-sm flex items-center gap-2"><i class="fa-solid fa-play text-xs opacity-70"></i> Start</button></div>
+                        <div class="flex gap-2">
+                            <button onclick="deleteAvailableExam('${exam.id}')" class="w-8 h-8 rounded-lg flex items-center justify-center text-white/30 hover:bg-red-500/20 hover:text-red-400" data-tooltip="Delete Exam"><i class="fa-solid fa-trash"></i></button>
+                            <button onclick="launchStandardExam('${exam.id}')" class="px-4 py-1.5 rounded-lg bg-white/5 border border-white/10 text-white/80 hover:bg-white/10 font-medium text-sm flex items-center gap-2" data-tooltip="Start Exam Session"><i class="fa-solid fa-play text-xs opacity-70"></i> Start</button>
+                        </div>
                     </div>`;
             });
         }
@@ -1384,23 +1522,41 @@ async function renderAvailableExams() {
 }
 
 async function handleExamUpload(e) {
-    const files = e.target.files; if(!files || files.length === 0) return; let uploadedCount = 0;
-    for(let file of files) {
+    const files = e.target.files; if (!files || files.length === 0) return;
+    let uploadedCount = 0;
+    for (let file of files) {
         try {
-            const data = await file.arrayBuffer(); const workbook = XLSX.read(new Uint8Array(data), { type: 'array' });
-            const sheet = workbook.Sheets[workbook.SheetNames[0]]; const jsonData = XLSX.utils.sheet_to_json(sheet, { header: 1 });
             let parsedQs = [];
-            for(let i=1; i<jsonData.length; i++) {
-                const row = jsonData[i]; if(!row || row.length < 5) continue; 
-                parsedQs.push({ topic: String(row[0]||'').trim(), number: row[1]!==undefined?row[1]:'', question: String(row[2]||'').trim(), choices: (String(row[3]||'').trim()).split(/\s*;\s*|\r?\n/).map(s=>s.trim()).filter(Boolean), answer: String(row[4]||'').trim().toUpperCase(), explanation: row[5]||'' });
+            if (file.name.toLowerCase().endsWith('.txt')) {
+                const textContent = await file.text();
+                parsedQs = parseSingleLineTxtExam(textContent, file.name);
+            } else {
+                const data = await file.arrayBuffer();
+                const workbook = XLSX.read(new Uint8Array(data), { type: 'array' });
+                const sheet = workbook.Sheets[workbook.SheetNames[0]];
+                const jsonData = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+                for (let i = 1; i < jsonData.length; i++) {
+                    const row = jsonData[i]; if (!row || row.length < 5) continue;
+                    parsedQs.push({
+                        topic: String(row[0]||'').trim(),
+                        number: row[1]!==undefined?row[1]:'',
+                        question: String(row[2]||'').trim(),
+                        choices: (String(row[3]||'').trim()).split(/\s*;\s*|\r?\n/).map(s=>s.trim()).filter(Boolean),
+                        answer: String(row[4]||'').trim().toUpperCase(),
+                        explanation: row[5]||''
+                    });
+                }
             }
-            if(parsedQs.length > 0) {
+            if (parsedQs.length > 0) {
                 await putDB('examFiles', { id: `ex_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`, subject: activeExamSubject, fileName: file.name, questions: parsedQs, uploadedAt: Date.now() });
                 uploadedCount++;
+            } else {
+                alert(`Could not parse valid questions from ${file.name}. Ensure .txt files follow the single-line specification.`);
             }
         } catch(err) { console.error("Failed parsing file", file.name, err); }
     }
-    if(uploadedCount > 0) renderAvailableExams(); e.target.value = '';
+    if (uploadedCount > 0) renderAvailableExams();
+    e.target.value = '';
 }
 
 async function deleteAvailableExam(id) { if(confirm("Delete this exam file?")) { await deleteDB('examFiles', id); renderAvailableExams(); } }
@@ -1408,7 +1564,16 @@ async function deleteAvailableExam(id) { if(confirm("Delete this exam file?")) {
 async function launchStandardExam(id) {
     try {
         const examData = await getByIdDB('examFiles', id); if(!examData) return;
-        isRetakeMode = false; activeExamId = examData.id; examFileName = examData.fileName; examQuestions = examData.questions; startExamUI();
+        isRetakeMode = false; activeExamId = examData.id; examFileName = examData.fileName;
+        examQuestions = randomizeExamQuestions(examData.questions);
+        examUserAnswers = Array(examQuestions.length).fill('');
+        examConfidence = Array(examQuestions.length).fill('—');
+        examRapidRevealed = Array(examQuestions.length).fill(false);
+        examRemainingSeconds = getConfiguredDurationSeconds();
+        isExamPaused = false;
+        currentRapidIndex = 0;
+        isRapidMode = document.getElementById('rapidModeToggle').checked;
+        startExamUI(false);
     } catch(e) { alert("Could not load the exam."); }
 }
 
@@ -1416,154 +1581,393 @@ async function generateRetake() {
     try {
         const harvested = await getBySubjectDB('masterReview', activeExamSubject);
         if(harvested.length === 0) { alert(`0 harvested items for ${activeExamSubject}.`); return; }
-        for (let i = harvested.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [harvested[i], harvested[j]] = [harvested[j], harvested[i]]; }
-        isRetakeMode = true; activeExamId = null; examFileName = `${activeExamSubject} - Smart Retake`; examQuestions = harvested.slice(0, 100); startExamUI();
+        isRetakeMode = true; activeExamId = null; examFileName = `${activeExamSubject} - Smart Retake`;
+        examQuestions = randomizeExamQuestions(harvested.slice(0, 100));
+        examUserAnswers = Array(examQuestions.length).fill('');
+        examConfidence = Array(examQuestions.length).fill('—');
+        examRapidRevealed = Array(examQuestions.length).fill(false);
+        examRemainingSeconds = getConfiguredDurationSeconds();
+        isExamPaused = false;
+        currentRapidIndex = 0;
+        isRapidMode = document.getElementById('rapidModeToggle').checked;
+        startExamUI(false);
     } catch(e) { alert("Failed to generate retake."); }
 }
 
-function startExamUI() {
-    examScore = 0; examConfidence = Array(examQuestions.length).fill('—');
-    document.getElementById('examHeaderTop').classList.add('hidden'); document.getElementById('examRepoView').classList.add('hidden');
-    document.getElementById('examSummaryView').classList.add('hidden'); document.getElementById('examActiveView').classList.remove('hidden');
-    document.getElementById('activeExamName').innerHTML = `<i class="${isRetakeMode ? 'fa-solid fa-bolt text-amber-500' : 'fa-solid fa-pen-nib text-blue-400'} mr-2 opacity-80"></i> ${examFileName}`;
+function startExamUI(isRestored = false) {
+    examScore = 0;
+    document.getElementById('examHeaderTop').classList.add('hidden');
+    document.getElementById('examRepoView').classList.add('hidden');
+    document.getElementById('examSummaryView').classList.add('hidden');
+    document.getElementById('examActiveView').classList.remove('hidden');
+    document.getElementById('activeExamName').innerHTML = `<i class="${isRetakeMode ? 'fa-solid fa-bolt text-amber-500' : 'fa-solid fa-pen-nib text-blue-400'} mr-2 opacity-80"></i> ${examFileName} ${isRapidMode ? '<span class="ml-2 px-2 py-0.5 text-[0.65rem] rounded bg-cyan-500/20 text-cyan-300 uppercase font-mono">Rapid</span>' : ''}`;
 
+    renderExamQuestionsView();
+    updatePauseUI();
+    startExamTimer();
+    saveActiveExamState();
+    if (!isRestored) window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderExamQuestionsView() {
     const container = document.getElementById('examQuestionsContainer');
-    const fragment = document.createDocumentFragment();
+    const rapidNav = document.getElementById('rapidModeNavContainer');
+    container.innerHTML = '';
 
-    examQuestions.forEach((q, index) => {
-        const card = document.createElement('div'); card.className = 'exam-q-card p-5'; card.id = `qCard_${index}`;
-        let html = `<div class="font-medium text-white/90 mb-4 leading-relaxed"><span class="text-white/40 mr-2 font-mono">${index + 1}.</span>${q.question}</div><div class="flex flex-col gap-2 mb-4">`;
-        q.choices.forEach(choiceText => {
-            const letter = (choiceText.split('.')[0] || '').trim().toUpperCase();
-            html += `<label class="exam-choice" onclick="selectChoice(${index}, '${letter}')"><input type="radio" name="eq_${index}" value="${letter}"><span class="font-medium text-white/80">${choiceText}</span></label>`;
+    if (isRapidMode) {
+        rapidNav.classList.remove('hidden');
+        const index = currentRapidIndex;
+        const q = examQuestions[index];
+        const card = buildQuestionCardDOM(q, index);
+        container.appendChild(card);
+
+        const isRevealed = examRapidRevealed[index];
+        rapidNav.innerHTML = `
+            <button onclick="navigateRapidQuestion(-1)" ${index === 0 ? 'disabled' : ''} class="action-btn action-btn-primary ${index === 0 ? 'opacity-30 pointer-events-none' : ''}">
+                <i class="fa-solid fa-chevron-left"></i> Previous
+            </button>
+            <span class="font-mono text-xs text-white/50">Item ${index + 1} of ${examQuestions.length}</span>
+            ${index < examQuestions.length - 1 ? `
+                <button onclick="navigateRapidQuestion(1)" ${!isRevealed ? 'disabled' : ''} class="action-btn ${isRevealed ? 'bg-blue-600 text-white' : 'action-btn-primary opacity-30 pointer-events-none'}">
+                    Next Item <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            ` : `
+                <button onclick="submitExam()" ${!isRevealed ? 'disabled' : ''} class="action-btn ${isRevealed ? 'bg-emerald-600 text-white' : 'action-btn-primary opacity-30 pointer-events-none'}">
+                    Finish Exam <i class="fa-solid fa-flag-checkered"></i>
+                </button>
+            `}
+        `;
+        typesetMath(container);
+    } else {
+        rapidNav.classList.add('hidden');
+        const fragment = document.createDocumentFragment();
+        examQuestions.forEach((q, index) => {
+            fragment.appendChild(buildQuestionCardDOM(q, index));
         });
-        html += `</div><div class="flex gap-3 pt-3 border-t border-white/5" id="confGroup_${index}"><button class="conf-btn flex-1" onclick="setConfidence(${index}, 'Sure', this)"><i class="fa-solid fa-check mr-2 opacity-70"></i>Sure</button><button class="conf-btn flex-1" onclick="setConfidence(${index}, 'Not Sure', this)"><i class="fa-solid fa-question mr-2 opacity-70"></i>Not Sure</button></div><div id="exp_${index}" class="exam-explanation"><strong class="text-white/80">Explanation:</strong> ${q.explanation || 'No explanation provided.'}</div>`;
-        card.innerHTML = html; fragment.appendChild(card); 
+        container.appendChild(fragment);
+        typesetMath(container);
+    }
+}
+
+function buildQuestionCardDOM(q, index) {
+    const card = document.createElement('div');
+    const isRevealed = isRapidMode && examRapidRevealed[index];
+    card.className = `exam-q-card p-5 ${isRevealed ? 'graded' : ''}`;
+    card.id = `qCard_${index}`;
+
+    const selectedLetter = examUserAnswers[index] || '';
+    const conf = examConfidence[index] || '—';
+
+    let html = `<div class="font-medium text-white/90 mb-4 leading-relaxed"><span class="text-white/40 mr-2 font-mono">${index + 1}.</span>${q.question}</div><div class="flex flex-col gap-2 mb-4">`;
+    q.choices.forEach(choiceText => {
+        const letter = (choiceText.split('.')[0] || '').trim().toUpperCase();
+        let choiceCls = 'exam-choice';
+        if (isRevealed) {
+            choiceCls += ' disabled';
+            if (letter === q.answer) choiceCls += ' correct';
+            else if (letter === selectedLetter) choiceCls += ' incorrect';
+        } else if (letter === selectedLetter) {
+            choiceCls += ' selected';
+        }
+        html += `<label class="${choiceCls}" onclick="selectChoice(${index}, '${letter}')"><input type="radio" name="eq_${index}" value="${letter}" ${letter === selectedLetter ? 'checked' : ''}><span class="font-medium text-white/80">${choiceText}</span></label>`;
     });
-    container.innerHTML = ''; container.appendChild(fragment);
-    startExamTimer(); window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    html += `</div><div class="flex gap-3 pt-3 border-t border-white/5" id="confGroup_${index}">
+        <button class="conf-btn flex-1 ${conf === 'Sure' ? 'selected-sure' : ''}" onclick="setConfidence(${index}, 'Sure', this)"><i class="fa-solid fa-check mr-2 opacity-70"></i>Sure</button>
+        <button class="conf-btn flex-1 ${conf === 'Not Sure' ? 'selected-unsure' : ''}" onclick="setConfidence(${index}, 'Not Sure', this)"><i class="fa-solid fa-question mr-2 opacity-70"></i>Not Sure</button>
+    </div>
+    <div id="exp_${index}" class="exam-explanation" style="display:${isRevealed ? 'block' : 'none'};">
+        <div class="font-semibold text-emerald-400 mb-1">Correct Answer: ${q.answer}</div>
+        <strong class="text-white/80">Explanation:</strong> ${q.explanation || 'No explanation provided.'}
+    </div>`;
+
+    card.innerHTML = html;
+    return card;
+}
+
+function navigateRapidQuestion(delta) {
+    const nextIdx = currentRapidIndex + delta;
+    if (nextIdx >= 0 && nextIdx < examQuestions.length) {
+        currentRapidIndex = nextIdx;
+        saveActiveExamState();
+        renderExamQuestionsView();
+    }
 }
 
 function selectChoice(qIndex, letter) {
-    const card = document.getElementById(`qCard_${qIndex}`); if (card.classList.contains('graded')) return;
-    card.querySelectorAll('.exam-choice').forEach(lbl => { lbl.classList.remove('selected'); if (lbl.querySelector('input').value === letter) lbl.classList.add('selected'); });
+    if (isExamPaused) return;
+    const card = document.getElementById(`qCard_${qIndex}`);
+    if (!card || card.classList.contains('graded')) return;
+
+    examUserAnswers[qIndex] = letter;
+    card.querySelectorAll('.exam-choice').forEach(lbl => {
+        lbl.classList.remove('selected');
+        const input = lbl.querySelector('input');
+        if (input.value === letter) {
+            lbl.classList.add('selected');
+            input.checked = true;
+        }
+    });
+
+    checkRapidModeReveal(qIndex);
+    saveActiveExamState();
 }
 
 function setConfidence(qIndex, confLevel, btnObj) {
-    const card = document.getElementById(`qCard_${qIndex}`); if (card.classList.contains('graded')) return;
+    if (isExamPaused) return;
+    const card = document.getElementById(`qCard_${qIndex}`);
+    if (!card || card.classList.contains('graded')) return;
+
     examConfidence[qIndex] = confLevel;
-    document.getElementById(`confGroup_${qIndex}`).querySelectorAll('button').forEach(b => b.className = 'conf-btn flex-1'); 
+    document.getElementById(`confGroup_${qIndex}`).querySelectorAll('button').forEach(b => b.className = 'conf-btn flex-1');
     btnObj.classList.add(confLevel === 'Sure' ? 'selected-sure' : 'selected-unsure');
+
+    checkRapidModeReveal(qIndex);
+    saveActiveExamState();
+}
+
+function checkRapidModeReveal(qIndex) {
+    if (!isRapidMode) return;
+    if (examUserAnswers[qIndex] && examConfidence[qIndex] !== '—') {
+        examRapidRevealed[qIndex] = true;
+        renderExamQuestionsView();
+    }
+}
+
+function formatExamCountdown(sec) {
+    const hrs = Math.floor(sec / 3600);
+    const mins = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
 function startExamTimer() {
-    clearInterval(examTimerInterval); examStartTime = Date.now(); const display = document.getElementById('examTimerDisplay');
+    clearInterval(examTimerInterval);
+    const display = document.getElementById('examTimerDisplay');
+    display.textContent = formatExamCountdown(examRemainingSeconds);
+
     examTimerInterval = setInterval(() => {
-        let elapsed = Math.floor((Date.now() - examStartTime) / 1000);
-        display.textContent = `${String(Math.floor(elapsed / 60)).padStart(2,'0')}:${String(elapsed % 60).padStart(2,'0')}`;
+        if (isExamPaused) return;
+        if (examRemainingSeconds > 0) {
+            examRemainingSeconds--;
+            display.textContent = formatExamCountdown(examRemainingSeconds);
+            if (examRemainingSeconds % 5 === 0) saveActiveExamState();
+        } else {
+            clearInterval(examTimerInterval);
+            alert("Time is up! Submitting your exam automatically.");
+            submitExam(true);
+        }
     }, 1000);
 }
 
-async function submitExam() {
-    const missing = [];
-    for (let i = 0; i < examQuestions.length; i++) { if (!document.querySelector(`input[name="eq_${i}"]:checked`) || examConfidence[i] === '—') missing.push(i + 1); }
-    if (missing.length > 0) { alert(`Incomplete Submission.\n\nPlease select an answer AND confidence for items:\n\n${missing.join(', ')}`); return; }
+function togglePauseExam() {
+    isExamPaused = !isExamPaused;
+    updatePauseUI();
+    saveActiveExamState();
+}
 
-    clearInterval(examTimerInterval); const finalTime = document.getElementById('examTimerDisplay').textContent; examScore = 0;
-    const toHarvest = []; const toGraduate = [];
+function updatePauseUI() {
+    const overlay = document.getElementById('examPauseOverlay');
+    const container = document.getElementById('examQuestionsContainer');
+    const rapidNav = document.getElementById('rapidModeNavContainer');
+    const pauseBtn = document.getElementById('pauseExamBtn');
+
+    if (isExamPaused) {
+        overlay.classList.remove('hidden');
+        container.classList.add('hidden');
+        rapidNav.classList.add('hidden');
+        pauseBtn.innerHTML = `<i class="fa-solid fa-play"></i> <span class="hidden sm:inline">Resume</span>`;
+    } else {
+        overlay.classList.add('hidden');
+        container.classList.remove('hidden');
+        if (isRapidMode) rapidNav.classList.remove('hidden');
+        pauseBtn.innerHTML = `<i class="fa-solid fa-pause"></i> <span class="hidden sm:inline">Pause</span>`;
+    }
+}
+
+function exitExamSession() {
+    if (!confirm("Are you sure you want to exit and forfeit this exam session? Current progress will be discarded.")) return;
+    clearInterval(examTimerInterval);
+    clearActiveExamState();
+    closeExamSummary();
+}
+
+async function submitExam(forceSubmit = false) {
+    const missing = [];
+    for (let i = 0; i < examQuestions.length; i++) {
+        if (!examUserAnswers[i] || examConfidence[i] === '—') missing.push(i + 1);
+    }
+    if (!forceSubmit && missing.length > 0) {
+        alert(`Incomplete Submission.\n\nPlease select an answer AND confidence level for items:\n\n${missing.join(', ')}`);
+        return;
+    }
+
+    clearInterval(examTimerInterval);
+    const totalAllocated = getConfiguredDurationSeconds();
+    const elapsedSeconds = Math.max(0, totalAllocated - examRemainingSeconds);
+    const finalTime = formatExamCountdown(elapsedSeconds);
+
+    examScore = 0;
+    const toHarvest = [];
+    const toGraduate = [];
 
     examQuestions.forEach((q, i) => {
-        const card = document.getElementById(`qCard_${i}`); card.classList.add('graded');
-        const selectedLetter = document.querySelector(`input[name="eq_${i}"]:checked`).value;
-        const isCorrect = selectedLetter === q.answer; const conf = examConfidence[i];
+        const selectedLetter = examUserAnswers[i] || '—';
+        const isCorrect = selectedLetter === q.answer;
+        const conf = examConfidence[i];
+        if (isCorrect) examScore++;
 
-        card.querySelectorAll('.exam-choice').forEach(lbl => {
-            const input = lbl.querySelector('input'); lbl.classList.add('disabled', 'selected'); lbl.classList.remove('selected');
-            if (input.value === q.answer) lbl.classList.add('correct');
-            if (input.value === selectedLetter) { if (isCorrect) examScore++; else lbl.classList.add('incorrect'); }
-        });
-
-        const expDiv = document.getElementById(`exp_${i}`); if (expDiv && q.explanation) expDiv.style.display = 'block';
-
-        if (!isCorrect || conf === 'Not Sure') { if (!isRetakeMode) toHarvest.push({ id: `mr_${Date.now()}_${Math.random().toString(36).substr(2,6)}`, subject: activeExamSubject, question: q.question, choices: q.choices, answer: q.answer, explanation: q.explanation, topic: q.topic, number: q.number }); } 
-        else if (isRetakeMode && isCorrect && conf === 'Sure') { toGraduate.push(q.id); }
+        if (!isCorrect || conf === 'Not Sure') {
+            if (!isRetakeMode) {
+                toHarvest.push({
+                    id: `mr_${Date.now()}_${Math.random().toString(36).substr(2,6)}`,
+                    subject: activeExamSubject,
+                    question: q.question,
+                    choices: q.choices,
+                    answer: q.answer,
+                    explanation: q.explanation,
+                    topic: q.topic,
+                    number: q.number
+                });
+            }
+        } else if (isRetakeMode && isCorrect && conf === 'Sure' && q.id) {
+            toGraduate.push(q.id);
+        }
     });
 
     try {
-        if (!isRetakeMode) { if (activeExamId) await deleteDB('examFiles', activeExamId); for (let item of toHarvest) await putDB('masterReview', item); } 
-        else { for (let mrId of toGraduate) await deleteDB('masterReview', mrId); }
+        if (!isRetakeMode) {
+            for (let item of toHarvest) await putDB('masterReview', item);
+        } else {
+            for (let mrId of toGraduate) await deleteDB('masterReview', mrId);
+        }
     } catch(e) {}
 
+    clearActiveExamState();
     saveExamHistory({ fileName: examFileName, subject: activeExamSubject, score: examScore, total: examQuestions.length, timeTaken: finalTime, date: new Date().toISOString() });
-    renderExamHistoryList(); renderAvailableExams(); renderExamSummary();
+    renderExamHistoryList();
+    renderAvailableExams();
+    renderExamSummary();
 }
 
+// Enhanced Post-Exam Review Screen & Matrix Filtering (Spec #12)
 function renderExamSummary() {
-    document.getElementById('examActiveView').classList.add('hidden'); document.getElementById('examHeaderTop').classList.remove('hidden'); document.getElementById('examSummaryView').classList.remove('hidden');
-    document.getElementById('summaryScoreText').textContent = `Score: ${examScore} / ${examQuestions.length}`; document.getElementById('summaryFileName').textContent = examFileName;
+    document.getElementById('examActiveView').classList.add('hidden');
+    document.getElementById('examHeaderTop').classList.remove('hidden');
+    document.getElementById('examSummaryView').classList.remove('hidden');
+
+    const pct = examQuestions.length ? Math.round((examScore / examQuestions.length) * 100) : 0;
+    document.getElementById('summaryScoreText').textContent = `Score: ${examScore} / ${examQuestions.length} (${pct}%)`;
+    document.getElementById('summaryFileName').textContent = examFileName;
 
     let html = '';
     examQuestions.forEach((q, i) => {
-        const selectedLetter = document.querySelector(`input[name="eq_${i}"]:checked`) ? document.querySelector(`input[name="eq_${i}"]:checked`).value : '—';
-        const isCorrect = selectedLetter === q.answer; const conf = examConfidence[i];
-        let cFilter = 'all ', cBadge = '', rowStyle = 'hover:bg-white/[0.02] ';
+        const selectedLetter = examUserAnswers[i] || '—';
+        const isCorrect = selectedLetter === q.answer;
+        const conf = examConfidence[i] || '—';
 
-        if (conf === 'Sure' && isCorrect) { cFilter += 'sure-correct'; cBadge = `<span class="px-2 py-1 rounded-md text-[0.7rem] font-bold uppercase tracking-wider badge-sure-correct">Sure</span>`; }
-        else if (conf === 'Sure' && !isCorrect) { cFilter += 'sure-wrong'; cBadge = `<span class="px-2 py-1 rounded-md text-[0.7rem] font-bold uppercase tracking-wider badge-sure-wrong">Sure</span>`; rowStyle = 'bg-red-900/10 '; }
-        else if (conf === 'Not Sure' && isCorrect) { cFilter += 'unsure-correct'; cBadge = `<span class="px-2 py-1 rounded-md text-[0.7rem] font-bold uppercase tracking-wider badge-unsure-correct">Not Sure</span>`; }
-        else if (conf === 'Not Sure' && !isCorrect) { cFilter += 'unsure-wrong'; cBadge = `<span class="px-2 py-1 rounded-md text-[0.7rem] font-bold uppercase tracking-wider badge-unsure-wrong">Not Sure</span>`; rowStyle = 'bg-purple-900/10 '; }
+        let cFilter = 'all ';
+        let statusBadge = '';
 
-        const ans = isCorrect ? `<span class="text-emerald-400 font-bold">${selectedLetter}</span>` : `<span class="text-red-400 font-bold">${selectedLetter}</span>`;
-        html += `<tr class="summary-row ${cFilter} ${rowStyle} border-b border-white/5"><td class="px-5 py-4 font-mono text-white/50">${i + 1}</td><td class="px-5 py-4 whitespace-normal break-words max-w-md">${q.question}</td><td class="px-5 py-4 font-mono">${ans}</td><td class="px-5 py-4 font-mono font-bold text-white/70">${q.answer}</td><td class="px-5 py-4">${cBadge}</td><td class="px-5 py-4"><button onclick="jumpToExamQuestion(${i})" class="text-blue-400 hover:text-blue-300 text-xs uppercase font-bold"><i class="fa-solid fa-eye mr-1"></i> Review</button></td></tr>`;
+        if (isCorrect && conf === 'Sure') {
+            cFilter += 'sure-correct';
+            statusBadge = `<span class="px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider badge-sure-correct"><i class="fa-solid fa-check mr-1"></i>PASS • Sure</span>`;
+        } else if (isCorrect && conf !== 'Sure') {
+            cFilter += 'unsure-correct';
+            statusBadge = `<span class="px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider badge-unsure-correct"><i class="fa-solid fa-check mr-1"></i>PASS • Not Sure</span>`;
+        } else if (!isCorrect && conf === 'Sure') {
+            cFilter += 'sure-wrong';
+            statusBadge = `<span class="px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider badge-sure-wrong"><i class="fa-solid fa-xmark mr-1"></i>FAIL • Sure</span>`;
+        } else {
+            cFilter += 'unsure-wrong';
+            statusBadge = `<span class="px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider badge-unsure-wrong"><i class="fa-solid fa-xmark mr-1"></i>FAIL • Not Sure</span>`;
+        }
+
+        const choicesHtml = q.choices.map(cText => {
+            const cLetter = (cText.split('.')[0] || '').trim().toUpperCase();
+            let style = 'border-white/5 bg-white/[0.01] text-white/60';
+            let tag = '';
+            if (cLetter === q.answer) {
+                style = 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300 font-semibold';
+                tag = `<span class="ml-auto text-[0.7rem] uppercase tracking-wider font-mono text-emerald-400">Correct Answer</span>`;
+            }
+            if (cLetter === selectedLetter && !isCorrect) {
+                style = 'border-red-500/40 bg-red-500/10 text-red-300 font-semibold';
+                tag = `<span class="ml-auto text-[0.7rem] uppercase tracking-wider font-mono text-red-400">Your Choice</span>`;
+            } else if (cLetter === selectedLetter && isCorrect) {
+                tag = `<span class="ml-auto text-[0.7rem] uppercase tracking-wider font-mono text-emerald-400">Your Choice • Correct</span>`;
+            }
+            return `<div class="p-3 rounded-xl border ${style} flex items-center gap-3 text-sm"><span>${cText}</span>${tag}</div>`;
+        }).join('');
+
+        html += `
+            <div class="summary-review-card ${cFilter} exam-q-card p-6 border border-white/10">
+                <div class="flex justify-between items-center gap-4 mb-4 pb-3 border-b border-white/5">
+                    <span class="font-mono text-sm text-white/50">Item #${i + 1}</span>
+                    ${statusBadge}
+                </div>
+                <div class="font-medium text-white/95 mb-4 leading-relaxed">${q.question}</div>
+                <div class="flex flex-col gap-2 mb-4">${choicesHtml}</div>
+                <div class="p-4 rounded-xl bg-blue-500/5 border-l-4 border-blue-400 text-sm text-white/80">
+                    <div class="font-semibold text-blue-300 mb-1">Explanation & Key (${q.answer}):</div>
+                    <div>${q.explanation || 'No explanation provided.'}</div>
+                </div>
+            </div>`;
     });
-    document.getElementById('summaryTableBody').innerHTML = html;
+
+    const reviewList = document.getElementById('summaryReviewList');
+    reviewList.innerHTML = html;
+    typesetMath(reviewList);
 
     document.querySelectorAll('#summaryFilters .filter-btn').forEach(btn => {
         btn.onclick = (e) => {
-            document.querySelectorAll('#summaryFilters .filter-btn').forEach(b => b.classList.remove('bg-white/10', 'border-white/20', 'text-white'));
-            e.target.classList.add('bg-white/10', 'border-white/20', 'text-white');
-            const type = e.target.getAttribute('data-filter');
-            document.querySelectorAll('.summary-row').forEach(row => { row.style.display = (type === 'all' || row.classList.contains(type)) ? '' : 'none'; });
+            document.querySelectorAll('#summaryFilters .filter-btn').forEach(b => b.classList.remove('bg-white/10', 'text-white'));
+            e.currentTarget.classList.add('bg-white/10', 'text-white');
+            const type = e.currentTarget.getAttribute('data-filter');
+            document.querySelectorAll('.summary-review-card').forEach(card => {
+                card.style.display = (type === 'all' || card.classList.contains(type)) ? '' : 'none';
+            });
         };
     });
 }
 
-function jumpToExamQuestion(index) {
-    document.getElementById('examHeaderTop').classList.add('hidden'); document.getElementById('examSummaryView').classList.add('hidden'); document.getElementById('examActiveView').classList.remove('hidden');
-    const card = document.getElementById(`qCard_${index}`);
-    if (card) { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); card.style.boxShadow = '0 0 0 2px var(--blue-glow)'; setTimeout(() => card.style.boxShadow = '', 2000); }
-}
-
 function closeExamSummary() {
-    document.getElementById('examSummaryView').classList.add('hidden'); document.getElementById('examActiveView').classList.add('hidden');
-    document.getElementById('examHeaderTop').classList.remove('hidden'); document.getElementById('examRepoView').classList.remove('hidden');
-    examQuestions = []; document.getElementById('examQuestionsContainer').innerHTML = ''; window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.getElementById('examSummaryView').classList.add('hidden');
+    document.getElementById('examActiveView').classList.add('hidden');
+    document.getElementById('examHeaderTop').classList.remove('hidden');
+    document.getElementById('examRepoView').classList.remove('hidden');
+    examQuestions = [];
+    document.getElementById('examQuestionsContainer').innerHTML = '';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
     try { await initIndexedDB(); } catch(e) { console.error("DB init failed", e); }
-    renderScoreTable(); renderProgress(); loadTimerState(); updateSessionDisplay(); updateCountdown(); renderExamHistoryList();
-    renderAvailableExams(); switchTab(localStorage.getItem('eceActiveTab') || 'dashboard');
+
+    const savedDuration = localStorage.getItem('eceExamDurationMinutes') || '240';
+    const durInput = document.getElementById('examDurationInput');
+    if (durInput) durInput.value = savedDuration;
+
+    const savedRapid = localStorage.getItem('eceRapidMode') === 'true';
+    const rapidToggle = document.getElementById('rapidModeToggle');
+    if (rapidToggle) { rapidToggle.checked = savedRapid; isRapidMode = savedRapid; }
+
+    renderProgress();
+    loadTimerState();
+    updateSessionDisplay();
+    updateCountdown();
+    renderExamHistoryList();
+    await renderAvailableExams();
+
+    // Automatically resume an interrupted exam session if one exists
+    if (!restoreActiveExamSession()) {
+        const initialTab = localStorage.getItem('eceActiveTab');
+        switchTab(initialTab && initialTab !== 'dashboard' ? initialTab : 'progress');
+    }
 });
+document.querySelectorAll('[data-tooltip][title]').forEach(el => el.removeAttribute('title'));
 </script>
-<div id="notesModalOverlay" class="hidden fixed inset-0 bg-black/80 z-[100] flex items-center justify-center transition-all p-4 md:p-6" onclick="closeNotesModal(event)">
-    <div class="card p-0 w-full max-w-5xl mx-auto flex flex-col max-h-[90vh] h-full overflow-hidden shadow-2xl study-modal-bg" onclick="event.stopPropagation()">
-        
-        <div class="p-4 md:px-8 md:py-4 border-b border-white/5 flex justify-between items-center shrink-0 study-header-bg">
-            <div class="pr-4">
-                <h3 class="text-lg md:text-xl font-bold tracking-tight leading-tight study-text-heading" id="notesModalTitle">Topic Notes</h3>
-                <p class="text-[0.7rem] mt-0.5 font-semibold tracking-widest uppercase study-text-sub" id="notesModalSubtitle">Course Name</p>
-            </div>
-            <button onclick="closeNotesModal()" class="text-white/30 hover:text-white p-2 rounded-lg hover:bg-white/5 transition-all shrink-0">
-                <i class="fa-solid fa-xmark text-xl"></i>
-            </button>
-        </div>
-        
-        <div class="p-5 md:p-8 md:pt-6 flex-1 overflow-y-auto no-scrollbar notes-content-box" id="notesModalContent">
-            </div>
-        
-    </div>
-</div>
+
 
 <div id="toastContainer"></div>
 </body>
